@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
-import gui.account_gui as account_gui
+from gui.account_gui import AccountGUI
+from gui.login_gui import LoginGUI
 
 class MainWindow:
     def __init__(self):
@@ -17,11 +18,11 @@ class MainWindow:
             row=0, column=1
         )
         
-        ttk.Button(root, text="Login", command=None).grid(
+        ttk.Button(root, text="Login", command=lambda: LoginGUI()).grid(
             row=2, column=1, sticky="w", padx=50
         )
         
-        ttk.Button(root, text="Create Account", command=lambda: account_gui.AccountGUI()).grid(
+        ttk.Button(root, text="Create Account", command=lambda: AccountGUI()).grid(
             row=2, column=1
         )
         
