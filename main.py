@@ -1,10 +1,9 @@
-import tkinter as tk
+### Entry point for application, run this python file to start program.
 
-import gui.main_window as main_window
+from gui.main_window import MainWindow
 
 def main():
-    app = main_window.MainWindow()
-    tk.mainloop()
+    MainWindow()
 
 
 if __name__ == "__main__":
