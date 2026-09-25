@@ -1,15 +1,24 @@
 import tkinter as tk
+from tkinter import ttk
 
 class LoginGUI:
     def __init__(self):
         self.root = tk.Toplevel()
         self.root.title("Account Login")
-        self.root.geometry("400x200")
+
+        # Adjusting window size based on screen resolution
+        screen_height = self.root.winfo_screenheight()
+        scale = screen_height / 1080
+        window_height = int(200 * scale)
+        window_width = int(400 * scale)
+
+        self.root.geometry(f"{window_width}x{window_height}")
         self.root.resizable(False, False)
 
         for i in range(3):
             self.root.columnconfigure(i, weight=1)
             self.root.rowconfigure(i, weight=1)
+        self.root.rowconfigure(3, weight=1)
         
         tk.Label(self.root, text="Login", font=("Helvetica", 16)).grid(
             row=0, column=0, columnspan=3
@@ -23,6 +32,15 @@ class LoginGUI:
 
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
         self.password_entry = tk.Entry(self.root, show="*").grid(row=2, column=1)
+
+        ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
+            row=3, column=0, sticky="e"
+        )
+
+        #
+        ttk.Button(self.root, text="Login", command=self.attempt_login).grid(
+            row=3, column=1
+        )
 
     def attempt_login(self):
         pass

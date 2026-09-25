@@ -8,7 +8,14 @@ class MainWindow:
     def __init__(self):
         self.root = tk.Tk()
         self.root.title("Hotel Management System")
-        self.root.geometry("600x400")
+
+        # Adjusting window size based on screen resolution
+        screen_height = self.root.winfo_screenheight()
+        scale = screen_height / 1080
+        window_height = int(400 * scale)
+        window_width = int(600 * scale)
+
+        self.root.geometry(f"{window_width}x{window_height}")
         self.root.resizable(False, False)
 
         for i in range(3):
@@ -20,35 +27,34 @@ class MainWindow:
         )
         
         self.login_button = ttk.Button(self.root, text="Login", command=self.login)
-        self.login_button.grid(row=2, column=1, sticky="w", padx=50)
+        self.login_button.grid(row=2, column=1, sticky="w", padx=(50 * scale))
         
         self.account_button = ttk.Button(self.root, text="Create Account", command=self.create_account)
         self.account_button.grid(row=2, column=1)
         
-        ttk.Button(self.root, text="Exit", command=self.root.quit).grid(
-            row=2, column=1, sticky="e", padx=50
-        )
+        self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.quit)
+        self.exit_button.grid(row=2, column=1, sticky="e", padx=(50 * scale))
 
         tk.mainloop()
 
-    def login(self):
-        login_window = LoginGUI()
-
+    def disable_buttons(self):
         self.account_button.config(state="disabled")
         self.login_button.config(state="disabled")
+        self.exit_button.config(state="disabled")
 
-        login_window.root.wait_window()
-
+    def enable_buttons(self):
         self.account_button.config(state="enabled")
         self.login_button.config(state="enabled")
+        self.exit_button.config(state="enabled")
+
+    def login(self):
+        login_window = LoginGUI()
+        self.disable_buttons()
+        login_window.root.wait_window()
+        self.enable_buttons()
 
     def create_account(self):
         account_window = AccountGUI()
-
-        self.account_button.config(state="disabled")
-        self.login_button.config(state="disabled")
-
+        self.disable_buttons()
         account_window.root.wait_window()
-
-        self.account_button.config(state="enabled")
-        self.login_button.config(state="enabled")
+        self.enable_buttons()
