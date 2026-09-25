@@ -9,8 +9,8 @@ class AccountGUI:
         # Adjusting window size based on screen resolution
         screen_height = self.root.winfo_screenheight()
         scale = screen_height / 1080
-        window_height = int(200 * scale)
-        window_width = int(400 * scale)
+        window_height = int(300 * scale)
+        window_width = int(500 * scale)
 
         self.root.geometry(f"{window_width}x{window_height}")
         self.root.resizable(False, False)
