@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 from tkinter import ttk
 
 from application.account import Account
@@ -56,5 +57,16 @@ class AccountGUI:
         ).grid(row=5, column=0, columnspan=3)
 
     def attempt_create_account(self):
-        pass
-    
+        username = self.username_entry.get()
+        password = self.password_entry.get()
+        confirm_password = self.confirm_password_entry.get()
+
+        if password != confirm_password:
+            messagebox.showerror("Error", "Passwords do not match.", parent=self.root)
+            return
+
+        if not Account.is_valid_password(password):
+            messagebox.showerror("Error", "Password does not meet the required criteria.", parent=self.root)
+            return
+
+        Account(username, password)
