@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+from application.account import Account
+
 class AccountGUI:
     def __init__(self):
         self.root = tk.Toplevel()
@@ -28,8 +30,10 @@ class AccountGUI:
         )
 
         tk.Label(self.root, text="Username:").grid(row=1, column=0, sticky="e")
+        
         self.username_entry = tk.Entry(self.root)
         self.username_entry.grid(row=1, column=1)
+        self.username_entry.focus_force()
 
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
         self.password_entry = tk.Entry(self.root, show="*")
