@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 from tkinter import ttk
 
 from application.account import Account
@@ -31,12 +32,14 @@ class LoginGUI:
         self.username_entry = tk.Entry(self.root)
         self.username_entry.grid(row=1, column=1)
         self.username_entry.focus_force()
+        self.username_entry.bind("<Return>", lambda event: self.password_entry.focus_force())
 
 
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
 
         self.password_entry = tk.Entry(self.root, show="*")
         self.password_entry.grid(row=2, column=1)
+        self.password_entry.bind("<Return>", lambda event: self.attempt_login())
 
 
         ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
@@ -55,14 +58,13 @@ class LoginGUI:
         for account in Account.account_list:
             if account.username == username:
                 if account.authenticate(password):
-                    print("Login successful!")
+                    Account.active_account = account
                     self.root.destroy()
                     return
                 else:
-                    print("Incorrect password.")
+                    messagebox.showerror("Error", "The password you entered is incorrect.", parent=self.root)
                     return
-            else:
-                print("Username not found.")
-                return
+                
+        messagebox.showerror("Error", "No account exists with that username.", parent=self.root)
 
         

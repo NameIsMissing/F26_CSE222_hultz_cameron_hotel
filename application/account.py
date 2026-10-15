@@ -5,6 +5,8 @@ class Account:
 
     account_list: list[Account] = []
 
+    active_account: Account | None = None
+
     # No checking for duplicate usernames yet
     def __init__(self, username: str, password: str, password_type: str = "text") -> None:
         self.username = username
@@ -16,8 +18,6 @@ class Account:
         elif password_type == "hash":
             self.password_hash = password.encode('utf-8')
 
-
-
         Account.account_list.append(self)
 
     # This function shouldn't be structured like this, but I am still working on how the account objects will work so I will update this later.
@@ -26,13 +26,7 @@ class Account:
         correct_password = bcrypt.checkpw(password_bytes, self.password_hash)
 
         return correct_password
-
-    @staticmethod
-    def read_accounts():
-        # Had to put this here to avoid a circular import
-        from data.account_data import AccountData
-        Account.account_list = AccountData.read_accounts()
-
+    
     @staticmethod
     def is_username_taken(username: str) -> bool:
         for account in Account.account_list:
@@ -43,7 +37,7 @@ class Account:
     @staticmethod
     # Logic for password validation is stored here for maintainability.
     def is_valid_password(password: str) -> bool:
-        over_nine_chars = len(password) > 8
+        over_nine_chars = len(password) >= 9
         has_uppercase = any(char.isupper() for char in password)
         has_lowecase = any(char.islower() for char in password)
         has_digit = any(char.isdigit() for char in password)

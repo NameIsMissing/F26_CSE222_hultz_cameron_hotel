@@ -6,7 +6,6 @@ class AccountData:
     def store_accounts() -> None:
         accounts = Account.account_list
         with open("data/vault.txt", "w") as file:
-            print("Storing accounts")
             for account in accounts:
                 file.write(f"{account.username},{account.password_hash.decode('utf-8')}\n")
 

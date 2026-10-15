@@ -30,19 +30,25 @@ class AccountGUI:
             row=0, column=0, columnspan=3
         )
 
+
         tk.Label(self.root, text="Username:").grid(row=1, column=0, sticky="e")
-        
         self.username_entry = tk.Entry(self.root)
         self.username_entry.grid(row=1, column=1)
         self.username_entry.focus_force()
+        self.username_entry.bind("<Return>", lambda event: self.password_entry.focus_force())
+
 
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
         self.password_entry = tk.Entry(self.root, show="*")
         self.password_entry.grid(row=2, column=1)
+        self.password_entry.bind("<Return>", lambda event: self.confirm_password_entry.focus_force())
+
 
         tk.Label(self.root, text="Confirm Password:").grid(row=3, column=0, sticky="e")
         self.confirm_password_entry = tk.Entry(self.root, show="*")
         self.confirm_password_entry.grid(row=3, column=1)
+        self.confirm_password_entry.bind("<Return>", lambda event: self.attempt_create_account())
+
 
         ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
             row=4, column=0, sticky="e"
@@ -53,20 +59,39 @@ class AccountGUI:
         )
 
         tk.Label(self.root, text= \
-            "Password must be at least 8 characters long, containing at least\none digit, uppercase letter, and a special character." \
+            "Password must be at least 9 characters long, containing at least\none digit, uppercase letter, and a special character." \
         ).grid(row=5, column=0, columnspan=3)
+
+    def clear_entry_boxes(self):
+        self.username_entry.delete(0, tk.END)
+        self.password_entry.delete(0, tk.END)
+        self.confirm_password_entry.delete(0, tk.END)
 
     def attempt_create_account(self):
         username = self.username_entry.get()
         password = self.password_entry.get()
         confirm_password = self.confirm_password_entry.get()
 
+        if username == "":
+            messagebox.showerror("Error", "An invalid username was entered.", parent=self.root)
+            self.clear_entry_boxes()
+            return
+
+        if Account.is_username_taken(username):
+            messagebox.showerror("Error", "An account already exists with that username.", parent=self.root)
+            self.clear_entry_boxes()
+            return
+
         if password != confirm_password:
             messagebox.showerror("Error", "Passwords do not match.", parent=self.root)
+            self.clear_entry_boxes()
             return
 
         if not Account.is_valid_password(password):
             messagebox.showerror("Error", "Password does not meet the required criteria.", parent=self.root)
+            self.clear_entry_boxes()
             return
 
         Account(username, password)
+        messagebox.showinfo("Success", "Account created successfully!", parent=self.root)
+        self.root.destroy()

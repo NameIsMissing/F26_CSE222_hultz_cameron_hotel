@@ -2,6 +2,7 @@ import re
 import tkinter as tk
 from tkinter import ttk
 
+from application.account import Account
 from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
 
@@ -55,7 +56,12 @@ class MainWindow:
         login_window = LoginGUI()
         self.disable_buttons()
         login_window.root.wait_window()
-        self.enable_buttons()
+
+        if Account.active_account is not None:
+            print(f"Logged in as: {Account.active_account.username}")
+        else:
+            self.enable_buttons()
+        
 
     def create_account(self):
         account_window = AccountGUI()
