@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+from application.account import Account
+
 class LoginGUI:
     def __init__(self):
         self.root = tk.Toplevel()
@@ -30,17 +32,37 @@ class LoginGUI:
         self.username_entry.grid(row=1, column=1)
         self.username_entry.focus_force()
 
+
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
-        self.password_entry = tk.Entry(self.root, show="*").grid(row=2, column=1)
+
+        self.password_entry = tk.Entry(self.root, show="*")
+        self.password_entry.grid(row=2, column=1)
+
 
         ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
             row=3, column=0, sticky="e"
         )
 
-        #
+        
         ttk.Button(self.root, text="Login", command=self.attempt_login).grid(
             row=3, column=1
         )
 
     def attempt_login(self):
-        pass
+        username = self.username_entry.get()
+        password = self.password_entry.get()
+
+        for account in Account.account_list:
+            if account.username == username:
+                if account.authenticate(password):
+                    print("Login successful!")
+                    self.root.destroy()
+                    return
+                else:
+                    print("Incorrect password.")
+                    return
+            else:
+                print("Username not found.")
+                return
+
+        

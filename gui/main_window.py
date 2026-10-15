@@ -1,8 +1,11 @@
+import re
 import tkinter as tk
 from tkinter import ttk
 
 from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
+
+from data.account_data import AccountData
 
 class MainWindow:
     def __init__(self):
@@ -32,9 +35,10 @@ class MainWindow:
         self.account_button = ttk.Button(self.root, text="Create Account", command=self.create_account)
         self.account_button.grid(row=2, column=1)
         
-        self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.quit)
+        self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
         self.exit_button.grid(row=2, column=1, sticky="e", padx=(50 * scale))
 
+        self.read_data()
         tk.mainloop()
 
     def disable_buttons(self):
@@ -58,3 +62,10 @@ class MainWindow:
         self.disable_buttons()
         account_window.root.wait_window()
         self.enable_buttons()
+
+    def read_data(self):
+        AccountData.read_accounts()
+
+    def exit(self):
+        AccountData.store_accounts()
+        self.root.quit()
