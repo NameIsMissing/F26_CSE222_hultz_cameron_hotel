@@ -1,4 +1,3 @@
-import re
 import tkinter as tk
 from tkinter import ttk
 
@@ -7,9 +6,11 @@ from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
 
 from data.account_data import AccountData
+from gui.management_window import ManagementWindow
 
 class MainWindow:
     def __init__(self):
+        ### Window logic setup ###
         self.root = tk.Tk()
         self.root.title("Hotel Management System")
 
@@ -22,6 +23,10 @@ class MainWindow:
         self.root.geometry(f"{window_width}x{window_height}")
         self.root.resizable(False, False)
 
+        self.root.protocol("WM_DELETE_WINDOW", self.exit)
+
+
+        ### Window layout setup ###
         for i in range(3):
             self.root.columnconfigure(i, weight=1)
             self.root.rowconfigure(i, weight=1)
@@ -39,7 +44,6 @@ class MainWindow:
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
         self.exit_button.grid(row=2, column=1, sticky="e", padx=(50 * scale))
 
-        self.read_data()
         tk.mainloop()
 
     def disable_buttons(self):
@@ -59,6 +63,8 @@ class MainWindow:
 
         if Account.active_account is not None:
             print(f"Logged in as: {Account.active_account.username}")
+            self.root.destroy()
+            ManagementWindow()
         else:
             self.enable_buttons()
         
@@ -69,9 +75,7 @@ class MainWindow:
         account_window.root.wait_window()
         self.enable_buttons()
 
-    def read_data(self):
-        AccountData.read_accounts()
-
+    # Data storage when closing
     def exit(self):
         AccountData.store_accounts()
-        self.root.quit()
+        self.root.destroy()

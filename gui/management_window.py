@@ -1,0 +1,57 @@
+import tkinter as tk
+from tkinter import ttk
+from PIL import Image, ImageTk
+
+from application.account import Account
+from data.account_data import AccountData
+
+class ManagementWindow:
+    def __init__(self):
+        ### Window logic setup ###
+        self.root = tk.Tk()
+        self.root.title("Hotel Management System")
+
+        # Adjusting window size based on screen resolution
+        screen_height = self.root.winfo_screenheight()
+        scale = screen_height / 1080
+        window_height = int(400 * scale)
+        window_width = int(600 * scale)
+
+        self.root.geometry(f"{window_width}x{window_height}")
+        self.root.resizable(False, False)
+
+        self.root.protocol("WM_DELETE_WINDOW", self.exit)
+
+        for i in range(3):
+            self.root.columnconfigure(i, weight=1)
+            self.root.rowconfigure(i, weight=1)
+        
+        assert Account.active_account is not None
+        tk.Label(self.root, text="Logged in as: " + Account.active_account.username, font=("Helvetica", 12)).grid(
+            row=0, column=0, sticky="w", padx=(10 * scale)
+        )
+
+        self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
+        self.sign_out_button.grid(row=0, column=1)
+
+        self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
+        self.exit_button.grid(row=0, column=2, sticky="e", padx=(10 * scale))
+
+        photo = Image.open("assets/hotel.png")
+        photo = photo.resize((700, 600))
+        photo = ImageTk.PhotoImage(photo)
+        self.hotel_label = tk.Label(self.root, image=photo)
+        self.hotel_label.grid(row=1, column=0)
+        self.hotel_image = photo
+        
+
+    def sign_out(self):
+        Account.active_account = None
+        self.root.destroy()
+        from gui.main_window import MainWindow
+        MainWindow()
+
+    def exit(self):
+        AccountData.store_accounts()
+        self.root.destroy()
+        

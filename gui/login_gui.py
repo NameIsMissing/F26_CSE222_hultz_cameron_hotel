@@ -29,7 +29,7 @@ class LoginGUI:
 
         tk.Label(self.root, text="Username:").grid(row=1, column=0, sticky="e")
 
-        self.username_entry = tk.Entry(self.root)
+        self.username_entry = tk.Entry(self.root, justify="right")
         self.username_entry.grid(row=1, column=1)
         self.username_entry.focus_force()
         self.username_entry.bind("<Return>", lambda event: self.password_entry.focus_force())
@@ -37,7 +37,7 @@ class LoginGUI:
 
         tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
 
-        self.password_entry = tk.Entry(self.root, show="*")
+        self.password_entry = tk.Entry(self.root, show="*", justify="right")
         self.password_entry.grid(row=2, column=1)
         self.password_entry.bind("<Return>", lambda event: self.attempt_login())
 
@@ -51,6 +51,11 @@ class LoginGUI:
             row=3, column=1
         )
 
+    def clear_entry_boxes(self):
+        self.username_entry.delete(0, tk.END)
+        self.password_entry.delete(0, tk.END)
+        self.username_entry.focus_force()
+
     def attempt_login(self):
         username = self.username_entry.get()
         password = self.password_entry.get()
@@ -63,8 +68,10 @@ class LoginGUI:
                     return
                 else:
                     messagebox.showerror("Error", "The password you entered is incorrect.", parent=self.root)
+                    self.clear_entry_boxes()
                     return
                 
         messagebox.showerror("Error", "No account exists with that username.", parent=self.root)
+        self.clear_entry_boxes()
 
         
