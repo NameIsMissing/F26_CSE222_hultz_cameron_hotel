@@ -38,7 +38,7 @@ class ManagementWindow:
         self.exit_button.grid(row=0, column=2, sticky="e", padx=(10 * scale))
 
         photo = Image.open("assets/hotel.png")
-        photo = photo.resize((700, 600))
+        photo = photo.resize((int(400 * scale), int(350 * scale)))
         photo = ImageTk.PhotoImage(photo)
         self.hotel_label = tk.Label(self.root, image=photo)
         self.hotel_label.grid(row=1, column=0)
