@@ -3,12 +3,14 @@ from tkinter import ttk
 from PIL import Image, ImageTk
 
 from application.account import Account
-from data.account_data import AccountData
 
 class ManagementWindow:
-    def __init__(self):
+    def __init__(self, main_window):
+        # dont leave this here actually solve the problem you idiot
+        self.main_window = main_window
+
         ### Window logic setup ###
-        self.root = tk.Tk()
+        self.root = tk.Toplevel()
         self.root.title("Hotel Management System")
 
         # Adjusting window size based on screen resolution
@@ -48,10 +50,10 @@ class ManagementWindow:
     def sign_out(self):
         Account.active_account = None
         self.root.destroy()
-        from gui.main_window import MainWindow
-        MainWindow()
+        self.main_window.root.deiconify()
 
     def exit(self):
-        AccountData.store_accounts()
+        Account.store_accounts()
         self.root.destroy()
+        self.main_window.root.destroy()
         

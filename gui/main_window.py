@@ -2,10 +2,9 @@ import tkinter as tk
 from tkinter import ttk
 
 from application.account import Account
+
 from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
-
-from data.account_data import AccountData
 from gui.management_window import ManagementWindow
 
 class MainWindow:
@@ -63,10 +62,10 @@ class MainWindow:
 
         if Account.active_account is not None:
             print(f"Logged in as: {Account.active_account.username}")
-            self.root.destroy()
-            ManagementWindow()
-        else:
-            self.enable_buttons()
+            self.root.withdraw()
+            ManagementWindow(self)
+
+        self.enable_buttons()
         
 
     def create_account(self):
@@ -77,5 +76,5 @@ class MainWindow:
 
     # Data storage when closing
     def exit(self):
-        AccountData.store_accounts()
+        Account.store_accounts()
         self.root.destroy()

@@ -1,10 +1,9 @@
 import bcrypt
 
+account_list: list[Account] = []
+
 # Accounts as an object are maybe not necessary, this may be changed in the future.
 class Account:
-
-    account_list: list[Account] = []
-
     active_account: Account | None = None
 
     # No checking for duplicate usernames yet
@@ -18,7 +17,7 @@ class Account:
         elif password_type == "hash":
             self.password_hash = password.encode('utf-8')
 
-        Account.account_list.append(self)
+        account_list.append(self)
 
     # This function shouldn't be structured like this, but I am still working on how the account objects will work so I will update this later.
     def authenticate(self, password: str) -> bool:
@@ -26,10 +25,22 @@ class Account:
         correct_password = bcrypt.checkpw(password_bytes, self.password_hash)
 
         return correct_password
+
+    @staticmethod
+    def store_accounts() -> None:
+        from data.account_data import AccountData
+        AccountData.store_accounts(account_list)
+
+    @staticmethod
+    def get_account_with_username(username: str) -> Account | None:
+        for account in account_list:
+            if account.username == username:
+                return account
+        return None
     
     @staticmethod
     def is_username_taken(username: str) -> bool:
-        for account in Account.account_list:
+        for account in account_list:
             if account.username == username:
                 return True
         return False

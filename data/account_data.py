@@ -3,8 +3,7 @@ from application.account import Account
 class AccountData:
 
     @staticmethod
-    def store_accounts() -> None:
-        accounts = Account.account_list
+    def store_accounts(accounts: list[Account]) -> None:
         with open("data/vault.txt", "w") as file:
             for account in accounts:
                 file.write(f"{account.username},{account.password_hash.decode('utf-8')}\n")
