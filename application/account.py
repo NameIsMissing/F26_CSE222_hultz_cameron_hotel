@@ -1,16 +1,15 @@
 import bcrypt
 
+# These should not be able to be written to outside of the Account class.
+# Use the methods in the Account class to read from them.
 account_list: list[Account] = []
+active_account: Account | None = None
 
-# Accounts as an object are maybe not necessary, this may be changed in the future.
 class Account:
-    active_account: Account | None = None
 
-    # No checking for duplicate usernames yet
     def __init__(self, username: str, password: str, password_type: str = "text") -> None:
         self.username = username
 
-        # Temporary solution? 
         if password_type == "text":
             password_bytes = password.encode('utf-8')
             self.password_hash = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
@@ -19,12 +18,29 @@ class Account:
 
         account_list.append(self)
 
-    # This function shouldn't be structured like this, but I am still working on how the account objects will work so I will update this later.
-    def authenticate(self, password: str) -> bool:
-        password_bytes = password.encode('utf-8')
-        correct_password = bcrypt.checkpw(password_bytes, self.password_hash)
+    @staticmethod
+    def get_active_account() -> Account | None:
+        return active_account
 
-        return correct_password
+    @staticmethod
+    def sign_out() -> None:
+        global active_account
+        active_account = None
+
+    @staticmethod
+    def authenticate(username: str, password: str) -> bool:
+        account = Account.get_account_with_username(username)
+
+        if account is not None:
+            password_bytes = password.encode('utf-8')
+            correct_password = bcrypt.checkpw(password_bytes, account.password_hash)
+
+            if correct_password:
+                global active_account
+                active_account = account
+                return True
+        
+        return False
 
     @staticmethod
     def store_accounts() -> None:

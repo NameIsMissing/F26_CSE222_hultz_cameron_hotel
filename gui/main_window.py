@@ -60,8 +60,10 @@ class MainWindow:
         self.disable_buttons()
         login_window.root.wait_window()
 
-        if Account.active_account is not None:
-            print(f"Logged in as: {Account.active_account.username}")
+        account = Account.get_active_account()
+
+        if account is not None:
+            print(f"Logged in as: {account.username}")
             self.root.withdraw()
             ManagementWindow(self)
 

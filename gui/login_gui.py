@@ -60,18 +60,10 @@ class LoginGUI:
         username = self.username_entry.get()
         password = self.password_entry.get()
 
-        account = Account.get_account_with_username(username)
+        success = Account.authenticate(username, password)
 
-        if account is None:
-            messagebox.showerror("Error", "No account exists with that username.", parent=self.root)
-            self.clear_entry_boxes()
-            return
-        
-        if account.authenticate(password):
-            Account.active_account = account
+        if success:
             self.root.destroy()
-            return
         else:
-            messagebox.showerror("Error", "The password you entered is incorrect.", parent=self.root)
+            messagebox.showerror("Error", "The username or password you entered is incorrect.", parent=self.root)
             self.clear_entry_boxes()
-            return

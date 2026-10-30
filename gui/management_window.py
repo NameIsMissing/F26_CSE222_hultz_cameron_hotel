@@ -6,7 +6,14 @@ from application.account import Account
 
 class ManagementWindow:
     def __init__(self, main_window):
-        # dont leave this here actually solve the problem you idiot
+        # Check if the user is logged in first, if not the management window shouldnt appear
+        self.account = Account.get_active_account()
+
+        if self.account is None:
+            self.sign_out()
+            return
+
+        # Need a reference to the sign-in window so it can be re-enabeld at some point
         self.main_window = main_window
 
         ### Window logic setup ###
@@ -28,8 +35,7 @@ class ManagementWindow:
             self.root.columnconfigure(i, weight=1)
             self.root.rowconfigure(i, weight=1)
         
-        assert Account.active_account is not None
-        tk.Label(self.root, text="Logged in as: " + Account.active_account.username, font=("Helvetica", 12)).grid(
+        tk.Label(self.root, text="Logged in as: " + self.account.username, font=("Helvetica", 12)).grid(
             row=0, column=0, sticky="w", padx=(10 * scale)
         )
 
@@ -39,6 +45,7 @@ class ManagementWindow:
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
         self.exit_button.grid(row=0, column=2, sticky="e", padx=(10 * scale))
 
+        # handle image issues
         photo = Image.open("assets/hotel.png")
         photo = photo.resize((int(400 * scale), int(350 * scale)))
         photo = ImageTk.PhotoImage(photo)
@@ -48,7 +55,7 @@ class ManagementWindow:
         
 
     def sign_out(self):
-        Account.active_account = None
+        Account.sign_out()
         self.root.destroy()
         self.main_window.root.deiconify()
 

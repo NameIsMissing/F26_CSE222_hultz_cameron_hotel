@@ -58,8 +58,8 @@ class AccountGUI:
             row=4, column=1
         )
 
-        tk.Label(self.root, text= \
-            "Password must be at least 9 characters long, containing\nat least one uppercase letter and one digit" \
+        tk.Label(self.root, text=
+            "Password must be at least 9 characters long, containing at\nleast one uppercase letter, one lowercase letter, and one digit"
         ).grid(row=5, column=0, columnspan=3)
 
     def clear_entry_boxes(self):

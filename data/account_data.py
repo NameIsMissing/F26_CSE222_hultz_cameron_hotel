@@ -11,11 +11,20 @@ class AccountData:
     @staticmethod
     def read_accounts() -> list[Account]:
         accounts = []
-        with open("data/vault.txt", "r") as file:
-            for line in file:
-                username, password_hash = line.strip().split(",")
-                account = Account(username, password_hash, password_type="hash")
-                accounts.append(account)
+
+        try:
+            with open("data/vault.txt", "r") as file:
+                for line in file:
+                    username, password_hash = line.strip().split(",")
+                    account = Account(username, password_hash, password_type="hash")
+                    accounts.append(account)
+        except FileNotFoundError:
+            print("Accounts could not be loaded.")
+
+            # File doesnt exist so create it
+            with open("data/vault.txt", "w") as file:
+                pass
+            
         return accounts
 
     
