@@ -31,7 +31,7 @@ class ManagementWindow:
 
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
 
-        for i in range(3):
+        for i in range(10):
             self.root.columnconfigure(i, weight=1)
             self.root.rowconfigure(i, weight=1)
         
@@ -45,13 +45,34 @@ class ManagementWindow:
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
         self.exit_button.grid(row=0, column=2, sticky="e", padx=(10 * scale))
 
-        # handle image issues
+        # !!!!!!!!!!!!!! handle image issues !!!!!!!!!!!
         photo = Image.open("assets/hotel.png")
         photo = photo.resize((int(400 * scale), int(350 * scale)))
         photo = ImageTk.PhotoImage(photo)
         self.hotel_label = tk.Label(self.root, image=photo)
-        self.hotel_label.grid(row=1, column=0)
+        self.hotel_label.grid(row=1, column=0, rowspan=10)
         self.hotel_image = photo
+
+        self.floor_selector = tk.OptionMenu(self.root, tk.StringVar(value="Select Floor"), "Ground Floor", "Floor 2", "Floor 3")
+        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", padx=(10 * scale), pady=(10 * scale))
+
+
+        # Disable room selection buttons if they are not available.
+        self.twin_room_button = tk.Radiobutton(self.root, text="Twin Room", value="TR")
+        self.twin_room_button.grid(row=2, column=1, sticky="w")
+
+        self.king_room_button = tk.Radiobutton(self.root, text="King Room", value="KR")
+        self.king_room_button.grid(row=2, column=2, sticky="e")
+
+        self.deluxe_king_button = tk.Radiobutton(self.root, text="Deluxe King Room", value="DR")
+        self.deluxe_king_button.grid(row=3, column=1, sticky="w")
+
+        self.corner_king_button = tk.Radiobutton(self.root, text="Corner King Room", value="CR")
+        self.corner_king_button.grid(row=3, column=2, sticky="e")
+
+        self.corner_suite_button = tk.Radiobutton(self.root, text="Corner Suite", value="CS")
+        self.corner_suite_button.grid(row=4, column=1, sticky="w")
+
         
 
     def sign_out(self):

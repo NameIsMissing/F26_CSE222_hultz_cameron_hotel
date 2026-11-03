@@ -1,5 +1,11 @@
+notes.txt
+
 .venv/
-application/__pycache__/
-data/__pycache__/
-gui/__pycache__/
 __pycache__/
+
+application/__pycache__/
+
+data/__pycache__/
+data/vault.txt
+
+gui/__pycache__/
