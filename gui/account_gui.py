@@ -2,29 +2,16 @@ import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
 
+import gui.window_setup as WinUtils
 from application.account import Account
 
 class AccountGUI:
     def __init__(self):
         self.root = tk.Toplevel()
-        self.root.title("Account Creation")
-        
-        # Adjusting window size based on screen resolution
-        screen_height = self.root.winfo_screenheight()
-        scale = screen_height / 1080
-        window_height = int(300 * scale)
-        window_width = int(500 * scale)
+        WinUtils.setup_window(self.root, "Account Creation", 500, 300)
+        scale = self.root.winfo_screenheight() / 1080
 
-        self.root.geometry(f"{window_width}x{window_height}")
-        self.root.resizable(False, False)
-
-        for i in range(3):
-            self.root.columnconfigure(i, weight=1)
-            self.root.rowconfigure(i, weight=1)
-
-        self.root.rowconfigure(3, weight=1)
-        self.root.rowconfigure(4, weight=1)
-        self.root.rowconfigure(5, weight=1)
+        WinUtils.row_col_configure(self.root, 6, 3)
 
         tk.Label(self.root, text="Account Creation", font=("Helvetica", 16)).grid(
             row=0, column=0, columnspan=3
@@ -59,7 +46,8 @@ class AccountGUI:
         )
 
         tk.Label(self.root, text=
-            "Password must be at least 9 characters long, containing at\nleast one uppercase letter, one lowercase letter, and one digit"
+            "Password must be at least 9 characters long, containing at\n" \
+            "least one uppercase letter, one lowercase letter, and one digit"
         ).grid(row=5, column=0, columnspan=3)
 
     def clear_entry_boxes(self):
