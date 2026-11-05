@@ -11,7 +11,7 @@ def setup_window(root: tk.Tk | tk.Toplevel, title: str, width: int, height: int)
     root.geometry(f"{window_width}x{window_height}")
     root.resizable(False, False)
 
-def row_col_configure(root: tk.Tk | tk.Toplevel, rows: int, cols: int):
+def row_col_configure(root: tk.Tk | tk.Toplevel | tk.LabelFrame, rows: int, cols: int):
     for i in range(rows):
         root.rowconfigure(i, weight=1)
     for j in range(cols):

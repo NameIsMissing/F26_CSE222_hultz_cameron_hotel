@@ -132,6 +132,9 @@ class ManagementWindow:
         if floor == "Select Floor":
             messagebox.showerror("Error", "Please select a floor.")
             return
+        if room == "Select Room Type":
+            messagebox.showerror("Error", "Please select a room type.")
+            return
         
         NewBookingGUI(room, floor)
 
