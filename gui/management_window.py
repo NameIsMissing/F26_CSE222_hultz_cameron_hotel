@@ -1,6 +1,8 @@
+import datetime
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from tkcalendar import DateEntry
 from PIL import Image, ImageTk
 
 import gui.window_setup as WinUtils
@@ -8,6 +10,7 @@ from application.account import Account
 
 from gui.new_booking_gui import NewBookingGUI
 from gui.edit_booking_gui import EditBookingGUI
+
 
 class ManagementWindow:
     def __init__(self, main_window):
@@ -25,19 +28,37 @@ class ManagementWindow:
         self.root = tk.Toplevel()
 
         WinUtils.setup_window(self.root, "Hotel Management System", 600, 400)
-        WinUtils.row_col_configure(self.root, 10, 3)
+        WinUtils.center_window(self.root)
+        WinUtils.row_col_configure(self.root, 6, 3)
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
         scale = self.root.winfo_screenheight() / 1080
-        
+
+        # Default padding values that are correctly scaled. 
+        PADX = int(5 * scale)
+        PADY = int(5 * scale)
+
+        # Packed for use in .grid
+        PADDING = {
+            "padx": PADX,
+            "pady": PADY,
+        }
+
+        # Optional default of nsew for sticky
+        WIDGET_DEFAULTS = {
+            **PADDING,
+            "sticky": "nsew"
+        }
+
+
         tk.Label(self.root, text="Logged in as: " + self.account.username, font=("Helvetica", 12)).grid(
-            row=0, column=0, sticky="w", padx=(10 * scale)
+            row=0, column=0, sticky="w", padx=PADX
         )
 
         self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
-        self.sign_out_button.grid(row=0, column=1, sticky="nsew", pady=10, padx=10)
+        self.sign_out_button.grid(row=0, column=1, **WIDGET_DEFAULTS) # type: ignore[arg-type]
 
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
-        self.exit_button.grid(row=0, column=2, sticky="nsew", pady=10, padx=10)
+        self.exit_button.grid(row=0, column=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
 
         try:
             photo = Image.open("assets/hotel.png")
@@ -46,44 +67,134 @@ class ManagementWindow:
             photo = None
 
         if photo is not None:
-            photo = photo.resize((int(400 * scale), int(350 * scale)))
+            photo = photo.resize((int(360 * scale), int(315 * scale)))
             photo = ImageTk.PhotoImage(photo)
             self.hotel_label = tk.Label(self.root, image=photo)
-            self.hotel_label.grid(row=1, column=0, rowspan=10, padx=10, pady=10)
+            self.hotel_label.grid(row=1, column=0, rowspan=4, **WIDGET_DEFAULTS) # type: ignore[arg-type]
             self.hotel_image = photo
+
 
         self.selected_floor = tk.StringVar(value="Select Floor")
 
-        self.floor_selector = tk.OptionMenu(self.root, self.selected_floor, "Ground Floor", "Floor 2", "Floor 3", command=self.floor_change)
-        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", padx=10)
+        self.floor_selector = tk.OptionMenu(
+            self.root,
+            self.selected_floor,
+            "Ground Floor",
+            "Floor 2",
+            "Floor 3",
+            command=self.floor_change
+        )
+        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", padx=PADX)
 
-        self.selected_room_type = tk.StringVar(value="Select Room Type")
+        # Room Type Selection 
+        self.room_type_frame = tk.LabelFrame(self.root, text="Room Type")
+        self.room_type_frame.grid(row=2, column=1, columnspan=2, sticky="nsew", padx=PADX)
+        WinUtils.row_col_configure(self.room_type_frame, 5, 1)
+
+        self.selected_room_type = tk.StringVar(value="Room Type")
 
         # Disable room selection buttons if they are not available for selected floor
-        self.twin_room_selector = tk.Radiobutton(self.root, text="Twin Room", value="TR", variable=self.selected_room_type, state="disabled")
-        self.twin_room_selector.grid(row=2, column=1, columnspan=2, sticky="w")
+        self.twin_room_selector = tk.Radiobutton(
+            self.room_type_frame,
+            text="Twin Room",
+            value="TR",
+            variable=self.selected_room_type,
+            state="disabled",
+            command=self.update_exceptions
+        )
+        self.twin_room_selector.grid(row=0, column=0, sticky="w")
 
-        self.king_room_selector = tk.Radiobutton(self.root, text="King Room", value="KR", variable=self.selected_room_type, state="disabled")
-        self.king_room_selector.grid(row=3, column=1, columnspan=2, sticky="w")
+        self.king_room_selector = tk.Radiobutton(
+            self.room_type_frame,
+            text="King Room",
+            value="KR",
+            variable=self.selected_room_type,
+            state="disabled",
+            command=self.update_exceptions
+        )
+        self.king_room_selector.grid(row=1, column=0, sticky="w")
 
-        self.deluxe_king_selector = tk.Radiobutton(self.root, text="Deluxe King Room", value="DR", variable=self.selected_room_type, state="disabled")
-        self.deluxe_king_selector.grid(row=4, column=1, columnspan=2, sticky="w")
+        self.deluxe_king_selector = tk.Radiobutton(
+            self.room_type_frame,
+            text="Deluxe King Room",
+            value="DR",
+            variable=self.selected_room_type,
+            state="disabled",
+            command=self.update_exceptions
+        )
+        self.deluxe_king_selector.grid(row=2, column=0, sticky="w")
 
-        self.corner_king_selector = tk.Radiobutton(self.root, text="Corner King Room", value="CR", variable=self.selected_room_type, state="disabled")
-        self.corner_king_selector.grid(row=5, column=1, columnspan=2, sticky="w")
+        self.corner_king_selector = tk.Radiobutton(
+            self.room_type_frame,
+            text="Corner King Room",
+            value="CR",
+            variable=self.selected_room_type,
+            state="disabled",
+            command=self.update_exceptions
+        )
+        self.corner_king_selector.grid(row=3, column=0, sticky="w")
 
-        self.corner_suite_selector = tk.Radiobutton(self.root, text="Corner Suite", value="CS", variable=self.selected_room_type, state="disabled")
-        self.corner_suite_selector.grid(row=6, column=1, columnspan=2, sticky="w")
+        self.corner_suite_selector = tk.Radiobutton(
+            self.room_type_frame,
+            text="Corner Suite",
+            value="CS",
+            variable=self.selected_room_type,
+            state="disabled",
+            command=self.update_exceptions
+        )
+        self.corner_suite_selector.grid(row=4, column=0, sticky="w")
+
+        
+        # Check in and Check out date
+        self.dates_frame = tk.LabelFrame(self.root, text="Stay Dates")
+        self.dates_frame.grid(row=3, column=1, columnspan=2, sticky="nsew", padx=PADX)
+        WinUtils.row_col_configure(self.dates_frame, 4, 2)
+
+        self.check_in_label = tk.Label(self.dates_frame, text="Check-In:")
+        self.check_in_label.grid(row=0, column=0, sticky="e", **PADDING) # type: ignore[arg-type]
+        self.check_in_date = DateEntry(self.dates_frame, width=12, background="darkblue", foreground="white", borderwidth=2)
+        self.check_in_date.grid(row=0, column=1)
+        self.check_in_date.bind("<FocusOut>", lambda event: self.update_exceptions())
+
+
+        self.check_out_label = tk.Label(self.dates_frame, text="Check-Out:")
+        self.check_out_label.grid(row=1, column=0, sticky="e", **PADDING) # type: ignore[arg-type]
+        self.check_out_date = DateEntry(self.dates_frame, width=12, background="darkblue", foreground="white", borderwidth=2)
+        self.check_out_date.set_date(datetime.date.today() + datetime.timedelta(days=1))
+        self.check_out_date.grid(row=1, column=1)
+        self.check_out_date.bind("<FocusOut>", lambda event: self.update_exceptions())
+
+
+        self.exception_label = tk.Label(self.root, text="did stuff wrong", fg="red")
+        self.exception_label.grid(row=5, column=0, sticky="nsew")
+        self.update_exceptions()
 
         self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking)
-        self.book_button.grid(row=7, column=1, columnspan=2, sticky="nsew", pady=10, padx=10)
+        self.book_button.grid(row=4, column=1, columnspan=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
 
         self.edit_booking_button = ttk.Button(self.root, text="Edit Existing Booking", command=self.edit_booking)
-        self.edit_booking_button.grid(row=8, column=1, columnspan=2, sticky="nsew", pady=10, padx=10)
+        self.edit_booking_button.grid(row=5, column=1, columnspan=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+
+    def update_exceptions(self):
+        room_type = self.selected_room_type.get()
+        floor = self.selected_floor.get()
+        check_in = self.check_in_date.get_date()
+        check_out = self.check_out_date.get_date()
+
+        if floor == "Select Floor":
+                    self.exception_label.config(text="Please select a floor.")
+        elif room_type == "Room Type":
+            self.exception_label.config(text="Please select a room type.")
+        elif check_in >= check_out:
+            self.exception_label.config(text="Check-out date must be after check-in date.")
+        elif check_in < datetime.date.today():
+            self.exception_label.config(text="Check-in date cannot be in the past.")
+        else:
+            self.exception_label.config(text="")
 
     def floor_change(self, floor):
         self.selected_floor.set(floor)
-        print(floor)
+        self.update_exceptions()
 
         # update room type availability based on selected floor will do this later
         self.disable_room_type("ALL")
@@ -129,11 +240,10 @@ class ManagementWindow:
         floor = self.selected_floor.get()
         room = self.selected_room_type.get()
 
-        if floor == "Select Floor":
-            messagebox.showerror("Error", "Please select a floor.")
-            return
-        if room == "Select Room Type":
-            messagebox.showerror("Error", "Please select a room type.")
+        self.update_exceptions()
+
+        if self.exception_label.cget("text"):
+            messagebox.showerror("Error", self.exception_label.cget("text"))
             return
         
         NewBookingGUI(room, floor)
@@ -150,4 +260,5 @@ class ManagementWindow:
         Account.store_accounts()
         self.root.destroy()
         self.main_window.root.destroy()
+
         

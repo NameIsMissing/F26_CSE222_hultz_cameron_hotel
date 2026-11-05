@@ -22,7 +22,8 @@ class NewBookingGUI:
             
 
         self.root = tk.Toplevel()
-        WinUtils.setup_window(self.root, "New Booking", 400, 300)
+        WinUtils.setup_window(self.root, "New Booking", 600, 400)
+        WinUtils.center_window(self.root)
         WinUtils.row_col_configure(self.root, 4, 4)
         self.root.rowconfigure(2, weight=0)
         scale = self.root.winfo_screenheight() / 1080

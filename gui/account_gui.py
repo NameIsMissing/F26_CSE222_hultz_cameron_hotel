@@ -9,9 +9,10 @@ class AccountGUI:
     def __init__(self):
         self.root = tk.Toplevel()
         WinUtils.setup_window(self.root, "Account Creation", 500, 300)
-        scale = self.root.winfo_screenheight() / 1080
-
+        WinUtils.center_window(self.root)
         WinUtils.row_col_configure(self.root, 6, 3)
+
+        scale = self.root.winfo_screenheight() / 1080
 
         tk.Label(self.root, text="Account Creation", font=("Helvetica", 16)).grid(
             row=0, column=0, columnspan=3
