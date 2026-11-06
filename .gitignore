@@ -2,6 +2,7 @@ notes.txt
 class.py
 
 .venv/
+.vscode/
 __pycache__/
 
 application/__pycache__/

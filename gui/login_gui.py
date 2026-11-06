@@ -2,14 +2,13 @@ import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
 
-import gui.window_setup as WinUtils
+import gui.window_utilities as WinUtils
 from application.account import Account
 
 class LoginGUI:
     def __init__(self):
         self.root = tk.Toplevel()
         WinUtils.setup_window(self.root, "Account Login", 400, 200)
-        WinUtils.center_window(self.root)
         WinUtils.row_col_configure(self.root, 4, 3)
         scale = self.root.winfo_screenheight() / 1080
         

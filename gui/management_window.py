@@ -5,7 +5,7 @@ from tkinter import messagebox
 from tkcalendar import DateEntry
 from PIL import Image, ImageTk
 
-import gui.window_setup as WinUtils
+import gui.window_utilities as WinUtils
 from application.account import Account
 
 from gui.new_booking_gui import NewBookingGUI
@@ -28,37 +28,22 @@ class ManagementWindow:
         self.root = tk.Toplevel()
 
         WinUtils.setup_window(self.root, "Hotel Management System", 600, 400)
-        WinUtils.center_window(self.root)
         WinUtils.row_col_configure(self.root, 6, 3)
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
         scale = self.root.winfo_screenheight() / 1080
 
-        # Default padding values that are correctly scaled. 
-        PADX = int(5 * scale)
-        PADY = int(5 * scale)
-
-        # Packed for use in .grid
-        PADDING = {
-            "padx": PADX,
-            "pady": PADY,
-        }
-
-        # Optional default of nsew for sticky
-        WIDGET_DEFAULTS = {
-            **PADDING,
-            "sticky": "nsew"
-        }
-
+        PADX = WinUtils.PADX
+        PADY = WinUtils.PADY
 
         tk.Label(self.root, text="Logged in as: " + self.account.username, font=("Helvetica", 12)).grid(
             row=0, column=0, sticky="w", padx=PADX
         )
 
         self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
-        self.sign_out_button.grid(row=0, column=1, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.sign_out_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
 
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
-        self.exit_button.grid(row=0, column=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.exit_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
 
         try:
             photo = Image.open("assets/hotel.png")
@@ -70,7 +55,7 @@ class ManagementWindow:
             photo = photo.resize((int(360 * scale), int(315 * scale)))
             photo = ImageTk.PhotoImage(photo)
             self.hotel_label = tk.Label(self.root, image=photo)
-            self.hotel_label.grid(row=1, column=0, rowspan=4, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+            self.hotel_label.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
             self.hotel_image = photo
 
 
@@ -88,7 +73,7 @@ class ManagementWindow:
 
         # Room Type Selection 
         self.room_type_frame = tk.LabelFrame(self.root, text="Room Type")
-        self.room_type_frame.grid(row=2, column=1, columnspan=2, sticky="nsew", padx=PADX)
+        self.room_type_frame.grid(row=2, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.room_type_frame, 5, 1)
 
         self.selected_room_type = tk.StringVar(value="Room Type")
@@ -147,19 +132,35 @@ class ManagementWindow:
         
         # Check in and Check out date
         self.dates_frame = tk.LabelFrame(self.root, text="Stay Dates")
-        self.dates_frame.grid(row=3, column=1, columnspan=2, sticky="nsew", padx=PADX)
+        self.dates_frame.grid(row=3, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.dates_frame, 4, 2)
 
         self.check_in_label = tk.Label(self.dates_frame, text="Check-In:")
-        self.check_in_label.grid(row=0, column=0, sticky="e", **PADDING) # type: ignore[arg-type]
-        self.check_in_date = DateEntry(self.dates_frame, width=12, background="darkblue", foreground="white", borderwidth=2)
+        self.check_in_label.grid(row=0, column=0, sticky="e", **WinUtils.PADDING)
+        self.check_in_date = DateEntry(
+            self.dates_frame,
+            width=12,
+            background="darkblue",
+            foreground="white",
+            borderwidth=2,
+            mindate=datetime.date.today(),
+            date_pattern="yyyy-mm-dd"
+        )
         self.check_in_date.grid(row=0, column=1)
         self.check_in_date.bind("<FocusOut>", lambda event: self.update_exceptions())
 
 
         self.check_out_label = tk.Label(self.dates_frame, text="Check-Out:")
-        self.check_out_label.grid(row=1, column=0, sticky="e", **PADDING) # type: ignore[arg-type]
-        self.check_out_date = DateEntry(self.dates_frame, width=12, background="darkblue", foreground="white", borderwidth=2)
+        self.check_out_label.grid(row=1, column=0, sticky="e", **WinUtils.PADDING)
+        self.check_out_date = DateEntry(
+            self.dates_frame,
+            width=12,
+            background="darkblue",
+            foreground="white",
+            borderwidth=2,
+            mindate=datetime.date.today() + datetime.timedelta(days=1),
+            date_pattern="yyyy-mm-dd"
+        )
         self.check_out_date.set_date(datetime.date.today() + datetime.timedelta(days=1))
         self.check_out_date.grid(row=1, column=1)
         self.check_out_date.bind("<FocusOut>", lambda event: self.update_exceptions())
@@ -170,10 +171,10 @@ class ManagementWindow:
         self.update_exceptions()
 
         self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking)
-        self.book_button.grid(row=4, column=1, columnspan=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.book_button.grid(row=4, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
         self.edit_booking_button = ttk.Button(self.root, text="Edit Existing Booking", command=self.edit_booking)
-        self.edit_booking_button.grid(row=5, column=1, columnspan=2, **WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.edit_booking_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
     def update_exceptions(self):
         room_type = self.selected_room_type.get()
@@ -239,6 +240,8 @@ class ManagementWindow:
     def new_booking(self):
         floor = self.selected_floor.get()
         room = self.selected_room_type.get()
+        check_in = self.check_in_date.get_date()
+        check_out = self.check_out_date.get_date()
 
         self.update_exceptions()
 
@@ -246,7 +249,7 @@ class ManagementWindow:
             messagebox.showerror("Error", self.exception_label.cget("text"))
             return
         
-        NewBookingGUI(room, floor)
+        NewBookingGUI(room, floor, check_in, check_out)
 
     def edit_booking(self):
         EditBookingGUI()

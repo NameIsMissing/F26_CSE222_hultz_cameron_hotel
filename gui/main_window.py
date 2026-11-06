@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-import gui.window_setup as WinUtils
+import gui.window_utilities as WinUtils
 
 from application.account import Account
 
@@ -15,7 +15,6 @@ class MainWindow:
         self.root = tk.Tk()
 
         WinUtils.setup_window(self.root, "Hotel Management System", 600, 400)
-        WinUtils.center_window(self.root)
         WinUtils.row_col_configure(self.root, 3, 3)
         scale = self.root.winfo_screenheight() / 1080
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
