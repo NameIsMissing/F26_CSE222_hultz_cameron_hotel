@@ -53,7 +53,6 @@ class MainWindow:
         account = Account.get_active_account()
 
         if account is not None:
-            print(f"Logged in as: {account.username}")
             self.root.withdraw()
             ManagementWindow(self)
 

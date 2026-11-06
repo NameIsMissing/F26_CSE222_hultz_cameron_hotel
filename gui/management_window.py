@@ -183,7 +183,7 @@ class ManagementWindow:
         check_out = self.check_out_date.get_date()
 
         if floor == "Select Floor":
-                    self.exception_label.config(text="Please select a floor.")
+            self.exception_label.config(text="Please select a floor.")
         elif room_type == "Room Type":
             self.exception_label.config(text="Please select a room type.")
         elif check_in >= check_out:

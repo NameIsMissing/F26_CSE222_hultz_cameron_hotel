@@ -165,7 +165,7 @@ class NewBookingGUI:
         if not first_name or not last_name:
             self.exception_label.config(text="A name for the booking is required.")
         # a@a.a
-        elif not re.match(r"[^@]+@[^@]+\.[^@.]+", email):
+        elif not re.match(r"[^@]+@[^@.]+\.[^@.]+", email):
             self.exception_label.config(text="A valid email address is required.")
         # (111)-111-1111
         elif not re.match(r"^\([0-9]{3}\)-[0-9]{3}-[0-9]{4}$", phone):
@@ -195,14 +195,14 @@ class NewBookingGUI:
             reservation = Reservation(customer_info, floor, room_type, check_in, check_out)
             messagebox.showinfo("Success",
                 f"Booking successful for {customer_info['name']} in " + \
-                "a {ROOM_TYPES[room_type]['name']} on {floor}.",
+                f"a {ROOM_TYPES[room_type]['name']} on {floor}.",
                 parent=self.root
             )
             self.root.destroy()
         else:
             messagebox.showerror("Error",
                 f"No available {ROOM_TYPES[room_type]['name']}s " + \
-                "on {floor} for the selected dates.",
+                f"on {floor} for the selected dates.",
                 parent=self.root
             )
 
