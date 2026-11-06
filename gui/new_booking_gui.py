@@ -193,10 +193,18 @@ class NewBookingGUI:
 
         if Reservation.is_room_available(floor, room_type, check_in, check_out):
             reservation = Reservation(customer_info, floor, room_type, check_in, check_out)
-            messagebox.showinfo("Success", f"Booking successful for {customer_info['name']} in a {ROOM_TYPES[room_type]['name']} on {floor}.", parent=self.root)
+            messagebox.showinfo("Success",
+                f"Booking successful for {customer_info['name']} in " + \
+                "a {ROOM_TYPES[room_type]['name']} on {floor}.",
+                parent=self.root
+            )
             self.root.destroy()
         else:
-            messagebox.showerror("Error", f"No available {ROOM_TYPES[room_type]['name']}s on {floor} for the selected dates.", parent=self.root)
+            messagebox.showerror("Error",
+                f"No available {ROOM_TYPES[room_type]['name']}s " + \
+                "on {floor} for the selected dates.",
+                parent=self.root
+            )
 
     def calculate_stay_length(self):
         check_in_date = self.check_in

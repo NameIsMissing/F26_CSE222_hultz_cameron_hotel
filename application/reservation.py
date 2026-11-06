@@ -36,7 +36,7 @@ HOTEL = {
     }
 }
 
-RESERVATIONS = []
+RESERVATIONS: list[Reservation] = []
 
 class Reservation:
     def __init__(self, customer_info: dict, floor: str, type: str, check_in_date: date, check_out_date: date):
@@ -71,3 +71,7 @@ class Reservation:
             if room.is_available(check_in_date, check_out_date):
                 return True
         return False
+
+    @staticmethod
+    def get_reservations():
+        return RESERVATIONS
