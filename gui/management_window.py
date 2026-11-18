@@ -13,6 +13,7 @@ from gui.edit_booking_gui import EditBookingGUI
 
 from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
+from data.account_data import AccountData
 
 
 class ManagementWindow:
@@ -88,7 +89,7 @@ class ManagementWindow:
             value="TR",
             variable=self.selected_room_type,
             state="disabled",
-            command=self.update_exceptions
+            command=lambda: [self.update_exceptions(), self.room_change()]
         )
         self.twin_room_selector.grid(row=0, column=0, sticky="w")
 
@@ -98,7 +99,7 @@ class ManagementWindow:
             value="KR",
             variable=self.selected_room_type,
             state="disabled",
-            command=self.update_exceptions
+            command=lambda: [self.update_exceptions(), self.room_change()]
         )
         self.king_room_selector.grid(row=1, column=0, sticky="w")
 
@@ -108,7 +109,7 @@ class ManagementWindow:
             value="DR",
             variable=self.selected_room_type,
             state="disabled",
-            command=self.update_exceptions
+            command=lambda: [self.update_exceptions(), self.room_change()]
         )
         self.deluxe_king_selector.grid(row=2, column=0, sticky="w")
 
@@ -118,7 +119,7 @@ class ManagementWindow:
             value="CR",
             variable=self.selected_room_type,
             state="disabled",
-            command=self.update_exceptions
+            command=lambda: [self.update_exceptions(), self.room_change()]
         )
         self.corner_king_selector.grid(row=3, column=0, sticky="w")
 
@@ -128,7 +129,7 @@ class ManagementWindow:
             value="CS",
             variable=self.selected_room_type,
             state="disabled",
-            command=self.update_exceptions
+            command=lambda: [self.update_exceptions(), self.room_change()]
         )
         self.corner_suite_selector.grid(row=4, column=0, sticky="w")
 
@@ -173,7 +174,7 @@ class ManagementWindow:
         self.exception_label.grid(row=5, column=0, sticky="nsew")
         self.update_exceptions()
 
-        self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking)
+        self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking, state="disabled")
         self.book_button.grid(row=4, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
         self.edit_booking_button = ttk.Button(self.root, text="Edit Existing Booking", command=self.edit_booking)
@@ -212,6 +213,10 @@ class ManagementWindow:
         # update room type availability based on selected floor will do this later
         self.disable_room_type("ALL")
         self.enable_room_type("ALL")
+
+    def room_change(self):
+        self.book_button.config(state="normal")
+        self.update_exceptions()
         
     def enable_room_type(self, room_type):
         if room_type == "ALL":
@@ -270,7 +275,12 @@ class ManagementWindow:
         self.disable_buttons()
         edit_booking_gui = EditBookingGUI()
         edit_booking_gui.root.wait_window()
+
         self.enable_buttons()
+
+        if self.selected_floor.get() == "Select Floor":
+            self.disable_room_type("ALL")
+            self.book_button.config(state="disabled")
 
     def disable_buttons(self):
         self.sign_out_button.config(state="disabled")
@@ -306,7 +316,7 @@ class ManagementWindow:
         self.main_window.root.deiconify()
 
     def exit(self):
-        Account.store_accounts()
+        AccountData.save_accounts()
         HotelData.save_hotel_data()
         ReservationData.save_reservation_data()
         self.root.destroy()

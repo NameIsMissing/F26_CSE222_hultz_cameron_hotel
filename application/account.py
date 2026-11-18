@@ -1,8 +1,7 @@
 import bcrypt
 
-# These should not be able to be written to outside of the Account class.
-# Use the methods in the Account class to read from them.
-account_list: list[Account] = []
+from data.account_data import AccountData
+
 active_account: Account | None = None
 
 class Account:
@@ -16,7 +15,7 @@ class Account:
         elif password_type == "hash":
             self.password_hash = password.encode('utf-8')
 
-        account_list.append(self)
+        AccountData.accounts().append(self)
 
     @staticmethod
     def get_active_account() -> Account | None:
@@ -43,20 +42,15 @@ class Account:
         return False
 
     @staticmethod
-    def store_accounts() -> None:
-        from data.account_data import AccountData
-        AccountData.store_accounts(account_list)
-
-    @staticmethod
     def get_account_with_username(username: str) -> Account | None:
-        for account in account_list:
+        for account in AccountData.accounts():
             if account.username == username:
                 return account
         return None
     
     @staticmethod
     def is_username_taken(username: str) -> bool:
-        for account in account_list:
+        for account in AccountData.accounts():
             if account.username == username:
                 return True
         return False
