@@ -11,6 +11,9 @@ from application.account import Account
 from gui.new_booking_gui import NewBookingGUI
 from gui.edit_booking_gui import EditBookingGUI
 
+from data.hotel_data import HotelData
+from data.reservation_data import ReservationData
+
 
 class ManagementWindow:
     def __init__(self, main_window):
@@ -40,10 +43,10 @@ class ManagementWindow:
         )
 
         self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
-        self.sign_out_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.sign_out_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
-        self.exit_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
+        self.exit_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS)
 
         try:
             photo = Image.open("assets/hotel.png")
@@ -55,7 +58,7 @@ class ManagementWindow:
             photo = photo.resize((int(360 * scale), int(315 * scale)))
             photo = ImageTk.PhotoImage(photo)
             self.hotel_label = tk.Label(self.root, image=photo)
-            self.hotel_label.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS) # type: ignore[arg-type]
+            self.hotel_label.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
             self.hotel_image = photo
 
 
@@ -176,6 +179,15 @@ class ManagementWindow:
         self.edit_booking_button = ttk.Button(self.root, text="Edit Existing Booking", command=self.edit_booking)
         self.edit_booking_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
+    def update_date_selector(self):
+        min_date = self.check_in_date.get_date() + datetime.timedelta(days=1)
+
+        self.update_exceptions()
+        self.check_out_date.config(mindate=min_date)
+
+        if self.check_out_date.get_date() < min_date:
+            self.check_out_date.set_date(min_date)
+
     def update_exceptions(self):
         room_type = self.selected_room_type.get()
         floor = self.selected_floor.get()
@@ -249,10 +261,44 @@ class ManagementWindow:
             messagebox.showerror("Error", self.exception_label.cget("text"))
             return
         
-        NewBookingGUI(room, floor, check_in, check_out)
+        self.disable_buttons()
+        new_booking_gui = NewBookingGUI(room, floor, check_in, check_out)
+        new_booking_gui.root.wait_window()
+        self.enable_buttons()
 
     def edit_booking(self):
-        EditBookingGUI()
+        self.disable_buttons()
+        edit_booking_gui = EditBookingGUI()
+        edit_booking_gui.root.wait_window()
+        self.enable_buttons()
+
+    def disable_buttons(self):
+        self.sign_out_button.config(state="disabled")
+        self.exit_button.config(state="disabled")
+        self.book_button.config(state="disabled")
+        self.edit_booking_button.config(state="disabled")
+
+        self.check_in_date.config(state="disabled")
+        self.check_out_date.config(state="disabled")
+
+        self.floor_selector.config(state="disabled")
+
+        self.disable_room_type("ALL")
+
+    def enable_buttons(self):
+        self.sign_out_button.config(state="normal")
+        self.exit_button.config(state="normal")
+        self.book_button.config(state="normal")
+        self.edit_booking_button.config(state="normal")
+
+        self.check_in_date.config(state="normal")
+        self.check_out_date.config(state="normal")
+
+        self.floor_selector.config(state="normal")
+
+        self.enable_room_type("ALL")
+
+
 
     def sign_out(self):
         Account.sign_out()
@@ -261,6 +307,8 @@ class ManagementWindow:
 
     def exit(self):
         Account.store_accounts()
+        HotelData.save_hotel_data()
+        ReservationData.save_reservation_data()
         self.root.destroy()
         self.main_window.root.destroy()
 

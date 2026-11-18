@@ -5,46 +5,40 @@ class Room:
         self.type = type
         self.number = number
 
-        self.booked_dates = set()
+        self.bookings: set[tuple[date, date]] = set()
 
     def book_room(self, check_in: date, check_out: date) -> bool:
-        current_date = check_in
+        if check_in >= check_out:
+            raise ValueError("Check-in date must be before check-out date.")
 
-        while current_date < check_out:
-            if current_date in self.booked_dates:
-                return False
-            current_date += timedelta(days=1)
-
-        current_date = check_in
-
-        while current_date < check_out:
-            self.booked_dates.add(current_date)
-            current_date += timedelta(days=1)
-
-        return True
-
+        if not self.is_room_available(check_in, check_out):
+            return False
+        else:
+            self.bookings.add((check_in, check_out))
+            return True
+        
     def cancel_booking(self, check_in: date, check_out: date) -> bool:
-        current_date = check_in
+        if check_in >= check_out:
+            raise ValueError("Check-in date must be before check-out date.")
 
-        while current_date < check_out:
-            if current_date not in self.booked_dates:
+        for booking in self.bookings:
+            booking_in = booking[0]
+            booking_out = booking[1]
+
+            if booking_in == check_in and booking_out == check_out:
+                self.bookings.remove(booking)
+                return True
+
+        return False
+
+    def is_room_available(self, check_in: date, check_out: date) -> bool:
+        if check_in >= check_out:
+            raise ValueError("Check-in date must be before check-out date.")
+
+        for booking in self.bookings:
+            booking_in = booking[0]
+            booking_out = booking[1]
+
+            if booking_in < check_out and booking_out > check_in:
                 return False
-            current_date += timedelta(days=1)
-
-        current_date = check_in
-
-        while current_date < check_out:
-            self.booked_dates.remove(current_date)
-            current_date += timedelta(days=1)
-
-        return True
-
-    def is_available(self, check_in: date, check_out: date) -> bool:
-        current_date = check_in
-
-        while current_date < check_out:
-            if current_date in self.booked_dates:
-                return False
-            current_date += timedelta(days=1)
-
         return True

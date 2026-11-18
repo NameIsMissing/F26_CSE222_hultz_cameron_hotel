@@ -6,6 +6,8 @@ from datetime import date
 import gui.window_utilities as WinUtils
 from application.reservation import Reservation
 
+from data.reservation_data import ReservationData
+
 # Should show a list of all the bookings a user has made with their account.
 # Select booking from list
 #          V
@@ -15,7 +17,7 @@ class EditBookingGUI:
     def __init__(self):
         self.root = tk.Toplevel()
         WinUtils.setup_window(self.root, "Edit Booking", 600, 400)
-        WinUtils.row_col_configure(self.root, 2, 2)
+        WinUtils.row_col_configure(self.root, 2, 4)
         scale = self.root.winfo_screenheight() / 1080
 
 
@@ -32,19 +34,24 @@ class EditBookingGUI:
         self.reservation_list.column("in_date", width=int(100 * scale))
         self.reservation_list.column("out_date", width=int(100 * scale))
 
-        self.reservation_list.grid(row=0, column=0, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
+        self.reservation_list.grid(row=0, column=0, columnspan=4, **WinUtils.WIDGET_DEFAULTS)
 
         self.populate_reservations()
 
+        self.view_details_button = ttk.Button(self.root, text="View Details", command=self.view_details)
+        self.view_details_button.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
+
+        self.edit_button = ttk.Button(self.root, text="Edit Booking", command=self.edit_booking)
+        self.edit_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         self.cancel_button = ttk.Button(self.root, text="Cancel Booking", command=self.cancel_booking)
-        self.cancel_button.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
+        self.cancel_button.grid(row=1, column=2, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.destroy)
-        self.exit_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
+        self.exit_button.grid(row=1, column=3, **WinUtils.WIDGET_DEFAULTS)
 
     def populate_reservations(self):
-        for reservation in Reservation.get_reservations():
+        for reservation in ReservationData.resevations():
             self.reservation_list.insert("", tk.END, values=(
                 reservation.name,
                 reservation.floor,
@@ -53,7 +60,14 @@ class EditBookingGUI:
                 reservation.check_out_date.strftime("%Y-%m-%d")
             ))
 
+    def view_details(self):
+        pass
+
+    def edit_booking(self):
+        pass
+
     def cancel_booking(self):
+        # Selection Validation
         selected_items = self.reservation_list.selection()
         if not selected_items:
             messagebox.showerror("Error", "Please select a booking to cancel.", parent=self.root)
@@ -62,7 +76,14 @@ class EditBookingGUI:
             messagebox.showerror("Error", "Please select only one booking at a time.", parent=self.root)
             return
 
+        # confirm
+        if not messagebox.askyesno("Confirm", "Are you sure you want to cancel this booking?", parent=self.root):
+            return
+        
         selected_item = next(iter(selected_items))
+
+        # Actual logic
+        reservations = ReservationData.resevations()
 
         reservation_values = self.reservation_list.item(selected_item, 'values')
         name, floor, type, check_in_str, check_out_str = reservation_values
@@ -70,13 +91,13 @@ class EditBookingGUI:
         check_out_date = date.fromisoformat(check_out_str)
 
         # Find the reservation object
-        for reservation in Reservation.get_reservations():
+        for reservation in reservations:
             if (reservation.name == name and reservation.floor == floor and
                 reservation.type == type and reservation.check_in_date == check_in_date and
                 reservation.check_out_date == check_out_date):
                 # Cancel the booking
                 reservation.room.cancel_booking(check_in_date, check_out_date)
-                Reservation.get_reservations().remove(reservation)
+                reservations.remove(reservation)
                 break
 
         # Remove from the list view

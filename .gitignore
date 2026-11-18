@@ -9,5 +9,7 @@ application/__pycache__/
 
 data/__pycache__/
 data/vault.txt
+data/hotel.pkl
+data/reservation.pkl
 
 gui/__pycache__/

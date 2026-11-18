@@ -9,6 +9,9 @@ from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
 from gui.management_window import ManagementWindow
 
+from data.hotel_data import HotelData
+from data.reservation_data import ReservationData
+
 class MainWindow:
     def __init__(self):
         ### Window logic setup ###
@@ -68,4 +71,6 @@ class MainWindow:
     # Data storage when closing
     def exit(self):
         Account.store_accounts()
+        HotelData.save_hotel_data()
+        ReservationData.save_reservation_data()
         self.root.destroy()
