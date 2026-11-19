@@ -188,6 +188,8 @@ class ManagementWindow:
         self.view_bookings_button = ttk.Button(self.root, text="View Existing Bookings", command=self.view_bookings)
         self.view_bookings_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
+        WinUtils.center_window(self.root)
+
         self.update_exceptions()
 
     def update_exceptions(self):

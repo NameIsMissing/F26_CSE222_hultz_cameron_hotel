@@ -3,6 +3,7 @@ from tkinter import ttk
 from tkinter import messagebox
 from datetime import date
 
+from gui.booking_info import BookingInfo
 import gui.window_utilities as WinUtils
 from application.reservation import Reservation
 
@@ -50,6 +51,8 @@ class ViewBookingsGUI:
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.destroy)
         self.exit_button.grid(row=1, column=3, **WinUtils.WIDGET_DEFAULTS)
 
+        WinUtils.center_window(self.root)
+
     def populate_reservations(self):
         for reservation in ReservationData.resevations():
             self.reservation_list.insert("", tk.END, values=(
@@ -60,46 +63,69 @@ class ViewBookingsGUI:
                 reservation.check_out_date.strftime("%Y-%m-%d")
             ))
 
-    def view_details(self):
-        pass
+    def disable_buttons(self):
+        self.view_details_button.config(state="disabled")
+        self.edit_button.config(state="disabled")
+        self.cancel_button.config(state="disabled")
+        self.exit_button.config(state="disabled")
 
-    def edit_booking(self):
-        pass
+    def enable_buttons(self):
+        self.view_details_button.config(state="enabled")
+        self.edit_button.config(state="enabled")
+        self.cancel_button.config(state="enabled")
+        self.exit_button.config(state="enabled")
 
-    def cancel_booking(self):
-        # Selection Validation
+    def get_selected_reservation(self) -> Reservation | None:
         selected_items = self.reservation_list.selection()
         if not selected_items:
-            messagebox.showerror("Error", "Please select a booking to cancel.", parent=self.root)
-            return
+            messagebox.showerror("Error", "Please select a booking.", parent=self.root)
+            return None
         elif len(selected_items) > 1:
             messagebox.showerror("Error", "Please select only one booking at a time.", parent=self.root)
-            return
+            return None
 
-        # confirm
-        if not messagebox.askyesno("Confirm", "Are you sure you want to cancel this booking?", parent=self.root):
-            return
-        
         selected_item = next(iter(selected_items))
-
-        # Actual logic
-        reservations = ReservationData.resevations()
-
         reservation_values = self.reservation_list.item(selected_item, 'values')
         name, floor, type, check_in_str, check_out_str = reservation_values
         check_in_date = date.fromisoformat(check_in_str)
         check_out_date = date.fromisoformat(check_out_str)
 
         # Find the reservation object
-        for reservation in reservations:
+        for reservation in ReservationData.resevations():
             if (reservation.name == name and reservation.floor == floor and
                 reservation.type == type and reservation.check_in_date == check_in_date and
                 reservation.check_out_date == check_out_date):
-                # Cancel the booking
-                reservation.room.cancel_booking(check_in_date, check_out_date)
-                reservations.remove(reservation)
-                break
+                return reservation
 
-        # Remove from the list view
-        self.reservation_list.delete(selected_item)
+        messagebox.showerror("Error", "Selected booking not found.", parent=self.root)
+        return None
+
+    def view_details(self):
+        reservation = self.get_selected_reservation()
+
+        if reservation:
+            self.disable_buttons()
+            info = BookingInfo(reservation)
+            info.root.wait_window()
+            self.enable_buttons()
+
+
+    def edit_booking(self):
+        pass
+
+    def cancel_booking(self):
+        # Selection Validation
+        reservation = self.get_selected_reservation()
+        reservations = ReservationData.resevations()
+
+        if not reservation:
+            return
+        
+        if not messagebox.askyesno("Confirm", "Are you sure you want to cancel this booking?", parent=self.root):
+            return
+
+        reservation.room.cancel_booking(reservation.check_in_date, reservation.check_out_date)
+        reservations.remove(reservation)
+        self.reservation_list.delete(self.reservation_list.selection()[0])
+
         messagebox.showinfo("Success", "Booking cancelled successfully.", parent=self.root)

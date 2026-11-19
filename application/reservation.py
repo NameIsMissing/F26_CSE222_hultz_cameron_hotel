@@ -12,17 +12,15 @@ from data.reservation_data import ReservationData
 # - Check-In Date
 # - Check-Out Date
 
-# This is only here temporarily, next milestone it will be put in its own data container
-
 class Reservation:
     def __init__(self, customer_info: dict, floor: str, type: str, check_in_date: date, check_out_date: date):
-        self.name = customer_info.get("name")
-        self.email = customer_info.get("email")
-        self.phone_number = customer_info.get("phone_number")
-        self.type = type
-        self.floor = floor
-        self.check_in_date = check_in_date
-        self.check_out_date = check_out_date
+        self.name: str = str(customer_info.get("name"))
+        self.email: str = str(customer_info.get("email"))
+        self.phone_number: str = str(customer_info.get("phone_number"))
+        self.type: str = type
+        self.floor: str = floor
+        self.check_in_date: date = check_in_date
+        self.check_out_date: date = check_out_date
 
         hotel = HotelData.hotel()
         reservations = ReservationData.resevations()

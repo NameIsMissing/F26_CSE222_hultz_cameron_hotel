@@ -153,6 +153,8 @@ class NewBookingGUI:
         self.cancel_button = tk.Button(self.root, text="Cancel", command=self.root.destroy)
         self.cancel_button.grid(row=3, column=1, **WinUtils.WIDGET_DEFAULTS)
 
+        WinUtils.center_window(self.root)
+
         self.update_exceptions()
 
     def update_exceptions(self):

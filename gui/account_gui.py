@@ -50,6 +50,8 @@ class AccountGUI:
             "least one uppercase letter, one lowercase letter, and one digit"
         ).grid(row=5, column=0, columnspan=3)
 
+        WinUtils.center_window(self.root)
+
     def clear_entry_boxes(self):
         self.username_entry.delete(0, tk.END)
         self.password_entry.delete(0, tk.END)

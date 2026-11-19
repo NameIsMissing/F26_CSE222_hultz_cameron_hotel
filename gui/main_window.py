@@ -37,6 +37,8 @@ class MainWindow:
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
         self.exit_button.grid(row=2, column=1, sticky="e", padx=(50 * scale))
 
+        WinUtils.center_window(self.root)
+
         tk.mainloop()
 
     def disable_buttons(self):

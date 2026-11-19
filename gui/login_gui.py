@@ -40,6 +40,8 @@ class LoginGUI:
             row=3, column=1
         )
 
+        WinUtils.center_window(self.root)
+
     def clear_entry_boxes(self):
         self.username_entry.delete(0, tk.END)
         self.password_entry.delete(0, tk.END)
