@@ -18,7 +18,7 @@ class ViewBookingsGUI:
     def __init__(self):
         self.root = tk.Toplevel()
         WinUtils.setup_window(self.root, "View Bookings", 600, 400)
-        WinUtils.row_col_configure(self.root, 2, 4)
+        WinUtils.row_col_configure(self.root, 2, 3)
         scale = self.root.winfo_screenheight() / 1080
 
 
@@ -35,25 +35,24 @@ class ViewBookingsGUI:
         self.reservation_list.column("in_date", width=int(100 * scale))
         self.reservation_list.column("out_date", width=int(100 * scale))
 
-        self.reservation_list.grid(row=0, column=0, columnspan=4, **WinUtils.WIDGET_DEFAULTS)
+        self.reservation_list.grid(row=0, column=0, columnspan=3, **WinUtils.WIDGET_DEFAULTS)
 
         self.populate_reservations()
 
         self.view_details_button = ttk.Button(self.root, text="View Details", command=self.view_details)
         self.view_details_button.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
 
-        self.edit_button = ttk.Button(self.root, text="Edit Booking", command=self.edit_booking)
-        self.edit_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
-
         self.cancel_button = ttk.Button(self.root, text="Cancel Booking", command=self.cancel_booking)
-        self.cancel_button.grid(row=1, column=2, **WinUtils.WIDGET_DEFAULTS)
+        self.cancel_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.destroy)
-        self.exit_button.grid(row=1, column=3, **WinUtils.WIDGET_DEFAULTS)
+        self.exit_button.grid(row=1, column=2, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
 
     def populate_reservations(self):
+        self.reservation_list.delete(*self.reservation_list.get_children())
+
         for reservation in ReservationData.resevations():
             self.reservation_list.insert("", tk.END, values=(
                 reservation.name,
@@ -65,13 +64,11 @@ class ViewBookingsGUI:
 
     def disable_buttons(self):
         self.view_details_button.config(state="disabled")
-        self.edit_button.config(state="disabled")
         self.cancel_button.config(state="disabled")
         self.exit_button.config(state="disabled")
 
     def enable_buttons(self):
         self.view_details_button.config(state="enabled")
-        self.edit_button.config(state="enabled")
         self.cancel_button.config(state="enabled")
         self.exit_button.config(state="enabled")
 
@@ -107,11 +104,8 @@ class ViewBookingsGUI:
             self.disable_buttons()
             info = BookingInfo(reservation)
             info.root.wait_window()
+            self.populate_reservations()
             self.enable_buttons()
-
-
-    def edit_booking(self):
-        pass
 
     def cancel_booking(self):
         # Selection Validation

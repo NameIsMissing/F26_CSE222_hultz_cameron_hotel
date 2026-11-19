@@ -58,8 +58,8 @@ class ManagementWindow:
         if photo is not None:
             photo = photo.resize((int(360 * scale), int(315 * scale)))
             photo = ImageTk.PhotoImage(photo)
-            self.hotel_label = tk.Label(self.root, image=photo)
-            self.hotel_label.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
+            self.hotel_photoimage = tk.Label(self.root, image=photo)
+            self.hotel_photoimage.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
             self.hotel_image = photo
 
 

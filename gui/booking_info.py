@@ -1,8 +1,10 @@
 import tkinter as tk
+from tkinter import messagebox
 from datetime import date
 
 from application.reservation import Reservation
 
+from data.reservation_data import ReservationData
 import gui.window_utilities as WinUtils
 
 ROOM_TYPES = {
@@ -15,6 +17,8 @@ ROOM_TYPES = {
 
 class BookingInfo:
     def __init__(self, reservation: Reservation):
+        self.reservation = reservation
+
         self.root = tk.Toplevel()
         WinUtils.setup_window(self.root, "New Booking", 600, 400)
         WinUtils.row_col_configure(self.root, 3, 2)
@@ -132,16 +136,24 @@ class BookingInfo:
         self.stay_info_total_entry.grid(row=4, column=1, sticky="w", **WinUtils.PADDING)
         self.stay_info_total_entry.config(state="readonly")
 
-        self.edit_button = tk.Button(self.root, text="Edit", command=self.edit_booking)
-        self.edit_button.grid(row=2, column=0, **WinUtils.WIDGET_DEFAULTS)
+        self.cancel_button = tk.Button(self.root, text="Cancel Booking", command=self.cancel_booking)
+        self.cancel_button.grid(row=2, column=0, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy)
         self.exit_button.grid(row=2, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
 
-    def edit_booking(self):
-        pass
+    def cancel_booking(self):
+        if not messagebox.askyesno("Confirm", "Are you sure you want to cancel this booking?", parent=self.root):
+            return
+
+        self.reservation.room.cancel_booking(self.reservation.check_in_date, self.reservation.check_out_date)
+        ReservationData.resevations().remove(self.reservation)
+
+        messagebox.showinfo("Booking Cancelled", "The booking has been successfully cancelled.", parent=self.root)
+
+        self.root.destroy()
 
     @staticmethod
     def calculate_stay_length(reservation: Reservation) -> int:
