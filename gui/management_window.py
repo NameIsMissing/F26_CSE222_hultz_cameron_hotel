@@ -9,7 +9,7 @@ import gui.window_utilities as WinUtils
 from application.account import Account
 
 from gui.new_booking_gui import NewBookingGUI
-from gui.edit_booking_gui import EditBookingGUI
+from gui.view_bookings import ViewBookingsGUI
 
 from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
@@ -150,8 +150,13 @@ class ManagementWindow:
             mindate=datetime.date.today(),
             date_pattern="yyyy-mm-dd"
         )
+
         self.check_in_date.grid(row=0, column=1)
-        self.check_in_date.bind("<FocusOut>", lambda event: self.update_exceptions())
+
+        self.check_in_date.bind("<<DateEntrySelected>>", lambda event:
+                                [self.update_room_availability(),
+                                 self.update_exceptions(),
+                                 self.update_date_selector()])
 
 
         self.check_out_label = tk.Label(self.dates_frame, text="Check-Out:")
@@ -165,29 +170,25 @@ class ManagementWindow:
             mindate=datetime.date.today() + datetime.timedelta(days=1),
             date_pattern="yyyy-mm-dd"
         )
+
         self.check_out_date.set_date(datetime.date.today() + datetime.timedelta(days=1))
         self.check_out_date.grid(row=1, column=1)
-        self.check_out_date.bind("<FocusOut>", lambda event: self.update_exceptions())
+
+        self.check_out_date.bind("<<DateEntrySelected>>", lambda event:
+                                 [self.update_room_availability(),
+                                  self.update_exceptions()])
 
 
         self.exception_label = tk.Label(self.root, text="did stuff wrong", fg="red")
         self.exception_label.grid(row=5, column=0, sticky="nsew")
-        self.update_exceptions()
 
         self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking, state="disabled")
         self.book_button.grid(row=4, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
-        self.edit_booking_button = ttk.Button(self.root, text="Edit Existing Booking", command=self.edit_booking)
-        self.edit_booking_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
-
-    def update_date_selector(self):
-        min_date = self.check_in_date.get_date() + datetime.timedelta(days=1)
+        self.view_bookings_button = ttk.Button(self.root, text="View Existing Bookings", command=self.view_bookings)
+        self.view_bookings_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
         self.update_exceptions()
-        self.check_out_date.config(mindate=min_date)
-
-        if self.check_out_date.get_date() < min_date:
-            self.check_out_date.set_date(min_date)
 
     def update_exceptions(self):
         room_type = self.selected_room_type.get()
@@ -206,14 +207,51 @@ class ManagementWindow:
         else:
             self.exception_label.config(text="")
 
+        if self.exception_label.cget("text"):
+            self.book_button.config(state="disabled")
+        else:
+            self.book_button.config(state="normal")
+
+    def update_date_selector(self):
+        min_date = self.check_in_date.get_date() + datetime.timedelta(days=1)
+
+        self.update_exceptions()
+        self.check_out_date.config(mindate=min_date)
+
+        if self.check_out_date.get_date() < min_date:
+            self.check_out_date.set_date(min_date)
+
+        self.update_room_availability()
+
+    def update_room_availability(self):
+        floor = self.selected_floor.get()
+        check_in = self.check_in_date.get_date()
+        check_out = self.check_out_date.get_date()
+
+        if floor == "Select Floor":
+            self.disable_room_type("ALL")
+            return
+
+        room_types = HotelData.hotel()[floor]
+
+        if room_types is None:
+            return
+
+        self.disable_room_type("ALL")
+        self.selected_room_type.set("Room Type")
+
+        for rooms in room_types:
+            for room in room_types[rooms]:
+                if room.is_room_available(check_in, check_out):
+                    self.enable_room_type(room.type)
+                    break
+
+        self.update_exceptions()
+            
     def floor_change(self, floor):
         self.selected_floor.set(floor)
-        self.update_exceptions()
-
-        # update room type availability based on selected floor will do this later
-        self.disable_room_type("ALL")
-        self.enable_room_type("ALL")
-
+        self.update_room_availability()
+        
     def room_change(self):
         self.book_button.config(state="normal")
         self.update_exceptions()
@@ -225,15 +263,15 @@ class ManagementWindow:
             self.deluxe_king_selector.config(state="normal")
             self.corner_king_selector.config(state="normal")
             self.corner_suite_selector.config(state="normal")
-        elif room_type == "TR":
+        elif room_type == "Twin Room":
             self.twin_room_selector.config(state="normal")
-        elif room_type == "KR":
+        elif room_type == "King Room":
             self.king_room_selector.config(state="normal")
-        elif room_type == "DR":
+        elif room_type == "Deluxe King Room":
             self.deluxe_king_selector.config(state="normal")
-        elif room_type == "CR":
+        elif room_type == "Corner King Room":
             self.corner_king_selector.config(state="normal")
-        elif room_type == "CS":
+        elif room_type == "Corner Suite":
             self.corner_suite_selector.config(state="normal")
 
     def disable_room_type(self, room_type):
@@ -243,16 +281,44 @@ class ManagementWindow:
             self.deluxe_king_selector.config(state="disabled")
             self.corner_king_selector.config(state="disabled")
             self.corner_suite_selector.config(state="disabled")
-        elif room_type == "TR":
+        elif room_type == "Twin Room":
             self.twin_room_selector.config(state="disabled")
-        elif room_type == "KR":
+        elif room_type == "King Room":
             self.king_room_selector.config(state="disabled")
-        elif room_type == "DR":
+        elif room_type == "Deluxe King Room":
             self.deluxe_king_selector.config(state="disabled")
-        elif room_type == "CR":
+        elif room_type == "Corner King Room":
             self.corner_king_selector.config(state="disabled")
-        elif room_type == "CS":
+        elif room_type == "Corner Suite":
             self.corner_suite_selector.config(state="disabled")
+
+    def enable_buttons(self):
+        self.sign_out_button.config(state="normal")
+        self.exit_button.config(state="normal")
+        self.book_button.config(state="normal")
+        self.view_bookings_button.config(state="normal")
+
+        self.check_in_date.config(state="normal")
+        self.check_out_date.config(state="normal")
+
+        self.floor_selector.config(state="normal")
+        self.check_in_date.config(state="normal")
+        self.check_out_date.config(state="normal")
+
+        self.enable_room_type("ALL")
+
+    def disable_buttons(self):
+        self.sign_out_button.config(state="disabled")
+        self.exit_button.config(state="disabled")
+        self.book_button.config(state="disabled")
+        self.view_bookings_button.config(state="disabled")
+
+        self.check_in_date.config(state="disabled")
+        self.check_out_date.config(state="disabled")
+
+        self.floor_selector.config(state="disabled")
+
+        self.disable_room_type("ALL")
 
     def new_booking(self):
         floor = self.selected_floor.get()
@@ -269,46 +335,23 @@ class ManagementWindow:
         self.disable_buttons()
         new_booking_gui = NewBookingGUI(room, floor, check_in, check_out)
         new_booking_gui.root.wait_window()
-        self.enable_buttons()
 
-    def edit_booking(self):
+        self.enable_buttons()
+        self.update_exceptions()
+        self.update_room_availability()
+
+    def view_bookings(self):
         self.disable_buttons()
-        edit_booking_gui = EditBookingGUI()
-        edit_booking_gui.root.wait_window()
+        view_bookings_gui = ViewBookingsGUI()
+        view_bookings_gui.root.wait_window()
 
         self.enable_buttons()
+        self.update_exceptions()
+        self.update_room_availability()
 
         if self.selected_floor.get() == "Select Floor":
             self.disable_room_type("ALL")
             self.book_button.config(state="disabled")
-
-    def disable_buttons(self):
-        self.sign_out_button.config(state="disabled")
-        self.exit_button.config(state="disabled")
-        self.book_button.config(state="disabled")
-        self.edit_booking_button.config(state="disabled")
-
-        self.check_in_date.config(state="disabled")
-        self.check_out_date.config(state="disabled")
-
-        self.floor_selector.config(state="disabled")
-
-        self.disable_room_type("ALL")
-
-    def enable_buttons(self):
-        self.sign_out_button.config(state="normal")
-        self.exit_button.config(state="normal")
-        self.book_button.config(state="normal")
-        self.edit_booking_button.config(state="normal")
-
-        self.check_in_date.config(state="normal")
-        self.check_out_date.config(state="normal")
-
-        self.floor_selector.config(state="normal")
-
-        self.enable_room_type("ALL")
-
-
 
     def sign_out(self):
         Account.sign_out()
@@ -321,5 +364,3 @@ class ManagementWindow:
         ReservationData.save_reservation_data()
         self.root.destroy()
         self.main_window.root.destroy()
-
-        

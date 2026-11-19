@@ -2,7 +2,6 @@ import pickle
 
 ACCOUNTS = []
 
-# change this to use pickle
 class AccountData:
     @staticmethod
     def accounts() -> list:

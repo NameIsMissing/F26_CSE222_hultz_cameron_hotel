@@ -33,7 +33,7 @@ class Room:
 
     def is_room_available(self, check_in: date, check_out: date) -> bool:
         if check_in >= check_out:
-            raise ValueError("Check-in date must be before check-out date.")
+            return False
 
         for booking in self.bookings:
             booking_in = booking[0]

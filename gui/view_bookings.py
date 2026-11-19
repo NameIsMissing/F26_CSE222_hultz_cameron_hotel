@@ -13,10 +13,10 @@ from data.reservation_data import ReservationData
 #          V
 # View Details, Edit, Cancel
 
-class EditBookingGUI:
+class ViewBookingsGUI:
     def __init__(self):
         self.root = tk.Toplevel()
-        WinUtils.setup_window(self.root, "Edit Booking", 600, 400)
+        WinUtils.setup_window(self.root, "View Bookings", 600, 400)
         WinUtils.row_col_configure(self.root, 2, 4)
         scale = self.root.winfo_screenheight() / 1080
 
