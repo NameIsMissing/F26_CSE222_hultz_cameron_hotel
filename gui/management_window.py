@@ -15,6 +15,8 @@ from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
 from data.account_data import AccountData
 
+### TODO: show why room is disabled, say ROOM TYPE is sold out for floor X
+#   TODO: Save changes to file when a change is made, (call save function after wait_window())
 
 class ManagementWindow:
     def __init__(self, main_window):
@@ -36,11 +38,8 @@ class ManagementWindow:
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
         scale = self.root.winfo_screenheight() / 1080
 
-        PADX = WinUtils.PADX
-        PADY = WinUtils.PADY
-
         tk.Label(self.root, text="Logged in as: " + self.account.username, font=("Helvetica", 12)).grid(
-            row=0, column=0, sticky="w", padx=PADX
+            row=0, column=0, sticky="w", **WinUtils.PADDING
         )
 
         self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
@@ -53,6 +52,7 @@ class ManagementWindow:
             photo = Image.open("assets/hotel.png")
         except FileNotFoundError as e:
             print(f"Error loading image: {e}")
+            messagebox.showerror("Error", "Failed to load hotel image.")
             photo = None
 
         if photo is not None:
@@ -73,7 +73,7 @@ class ManagementWindow:
             "Floor 3",
             command=self.floor_change
         )
-        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", padx=PADX)
+        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", **WinUtils.PADDING)
 
         # Room Type Selection 
         self.room_type_frame = tk.LabelFrame(self.root, text="Room Type")
@@ -82,57 +82,25 @@ class ManagementWindow:
 
         self.selected_room_type = tk.StringVar(value="Room Type")
 
-        # Disable room selection buttons if they are not available for selected floor
-        self.twin_room_selector = tk.Radiobutton(
-            self.room_type_frame,
-            text="Twin Room",
-            value="TR",
-            variable=self.selected_room_type,
-            state="disabled",
-            command=lambda: [self.update_exceptions(), self.room_change()]
-        )
-        self.twin_room_selector.grid(row=0, column=0, sticky="w")
 
-        self.king_room_selector = tk.Radiobutton(
-            self.room_type_frame,
-            text="King Room",
-            value="KR",
-            variable=self.selected_room_type,
-            state="disabled",
-            command=lambda: [self.update_exceptions(), self.room_change()]
-        )
-        self.king_room_selector.grid(row=1, column=0, sticky="w")
+        rb_defaults = {"variable": self.selected_room_type,
+                          "state": "disabled",
+                          "command": lambda: [self.update_exceptions(), self.room_change()]}
 
-        self.deluxe_king_selector = tk.Radiobutton(
-            self.room_type_frame,
-            text="Deluxe King Room",
-            value="DR",
-            variable=self.selected_room_type,
-            state="disabled",
-            command=lambda: [self.update_exceptions(), self.room_change()]
-        )
-        self.deluxe_king_selector.grid(row=2, column=0, sticky="w")
+        button_options = [
+            {"text": "Twin Room", "value": "TR", **rb_defaults},
+            {"text": "King Room", "value": "KR", **rb_defaults},
+            {"text": "Deluxe King Room", "value": "DR", **rb_defaults},
+            {"text": "Corner King Room", "value": "CR", **rb_defaults},
+            {"text": "Corner Suite", "value": "CS", **rb_defaults}
+        ]
 
-        self.corner_king_selector = tk.Radiobutton(
-            self.room_type_frame,
-            text="Corner King Room",
-            value="CR",
-            variable=self.selected_room_type,
-            state="disabled",
-            command=lambda: [self.update_exceptions(), self.room_change()]
-        )
-        self.corner_king_selector.grid(row=3, column=0, sticky="w")
+        self.radio_buttons = []
 
-        self.corner_suite_selector = tk.Radiobutton(
-            self.room_type_frame,
-            text="Corner Suite",
-            value="CS",
-            variable=self.selected_room_type,
-            state="disabled",
-            command=lambda: [self.update_exceptions(), self.room_change()]
-        )
-        self.corner_suite_selector.grid(row=4, column=0, sticky="w")
-
+        for options in button_options:
+            rb = tk.Radiobutton(self.room_type_frame, **options)
+            rb.grid(row=button_options.index(options), column=0, sticky="w")
+            self.radio_buttons.append(rb)
         
         # Check in and Check out date
         self.dates_frame = tk.LabelFrame(self.root, text="Stay Dates")
@@ -245,7 +213,7 @@ class ManagementWindow:
         for rooms in room_types:
             for room in room_types[rooms]:
                 if room.is_room_available(check_in, check_out):
-                    self.enable_room_type(room.type)
+                    self.enable_room_type([room.type])
                     break
 
         self.update_exceptions()
@@ -257,42 +225,17 @@ class ManagementWindow:
     def room_change(self):
         self.book_button.config(state="normal")
         self.update_exceptions()
-        
-    def enable_room_type(self, room_type):
-        if room_type == "ALL":
-            self.twin_room_selector.config(state="normal")
-            self.king_room_selector.config(state="normal")
-            self.deluxe_king_selector.config(state="normal")
-            self.corner_king_selector.config(state="normal")
-            self.corner_suite_selector.config(state="normal")
-        elif room_type == "Twin Room":
-            self.twin_room_selector.config(state="normal")
-        elif room_type == "King Room":
-            self.king_room_selector.config(state="normal")
-        elif room_type == "Deluxe King Room":
-            self.deluxe_king_selector.config(state="normal")
-        elif room_type == "Corner King Room":
-            self.corner_king_selector.config(state="normal")
-        elif room_type == "Corner Suite":
-            self.corner_suite_selector.config(state="normal")
 
-    def disable_room_type(self, room_type):
-        if room_type == "ALL":
-            self.twin_room_selector.config(state="disabled")
-            self.king_room_selector.config(state="disabled")
-            self.deluxe_king_selector.config(state="disabled")
-            self.corner_king_selector.config(state="disabled")
-            self.corner_suite_selector.config(state="disabled")
-        elif room_type == "Twin Room":
-            self.twin_room_selector.config(state="disabled")
-        elif room_type == "King Room":
-            self.king_room_selector.config(state="disabled")
-        elif room_type == "Deluxe King Room":
-            self.deluxe_king_selector.config(state="disabled")
-        elif room_type == "Corner King Room":
-            self.corner_king_selector.config(state="disabled")
-        elif room_type == "Corner Suite":
-            self.corner_suite_selector.config(state="disabled")
+    # Takes in a list of room types to be enabled/disabled or ALL
+    def enable_room_type(self, room_type: list[str] | str):
+        for button in self.radio_buttons:
+            if room_type == "ALL" or button.cget("text") in room_type:
+                button.config(state="normal")
+
+    def disable_room_type(self, room_type: list[str] | str):
+        for button in self.radio_buttons:
+            if room_type == "ALL" or button.cget("text") == room_type:
+                button.config(state="disabled")
 
     def enable_buttons(self):
         self.sign_out_button.config(state="normal")
