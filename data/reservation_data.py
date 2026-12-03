@@ -24,7 +24,7 @@ class ReservationData:
             with open("data/reservation.pkl", "rb") as file:
                 RESERVATIONS = pickle.load(file)
             print("Reservation data loaded successfully.")
-        except pickle.UnpicklingError:
+        except (pickle.UnpicklingError, EOFError):
             print("Reservation data could not be loaded. The file may be corrupted.")
 
             result = messagebox.askyesno("Corrupted File",
@@ -35,5 +35,5 @@ class ReservationData:
                 exit(1)
                 
         except FileNotFoundError:
-            print("Reservation data could not be loaded.")
+            print("No reservation data found, a new file will be created.")
             RESERVATIONS = []

@@ -12,6 +12,8 @@ class AccountData:
 
     @staticmethod
     def save_accounts() -> None:
+        global corrupted_file
+        
         if not corrupted_file:
             print("Saving accounts data...")
             with open("data/account.pkl", "wb") as file:
@@ -26,9 +28,9 @@ class AccountData:
                 "If you choose 'No', the program will exit without saving any data.")
 
             if result:
-                with open("data/account.pkl", "wb") as file:
-                    pickle.dump(ACCOUNTS, file)
-                print("Accounts data saved successfully.")
+                print("Overwriting corrupted file...")
+                corrupted_file = False
+                AccountData.save_accounts()
             else:
                 print("Accounts data not saved.")
 
@@ -40,10 +42,10 @@ class AccountData:
             with open("data/account.pkl", "rb") as file:
                 ACCOUNTS = pickle.load(file)
             print("Account data loaded successfully.")
-        except pickle.UnpicklingError:
+        except (pickle.UnpicklingError, EOFError):
             global corrupted_file
             corrupted_file = True
             messagebox.showerror("Error", "Accounts file is corrupted or unreadable. Unable to load accounts.")
 
         except FileNotFoundError:
-            print("Accounts file could not be found.")
+            print("No accounts data file found, a new file will be created.")

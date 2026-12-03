@@ -46,7 +46,7 @@ class HotelData:
             with open("data/hotel.pkl", "rb") as file:
                 HOTEL = pickle.load(file)
             print("Hotel data loaded successfully.")
-        except pickle.UnpicklingError:
+        except (pickle.UnpicklingError, EOFError):
             global corrupted_file
             corrupted_file = True
             print("Hotel data could not be loaded. The file may be corrupted.")
@@ -60,7 +60,7 @@ class HotelData:
                 exit(1)
 
         except FileNotFoundError:
-            print("Hotel data could not be loaded.")
+            print("No hotel data file found, a new file will be created.")
 
             
 

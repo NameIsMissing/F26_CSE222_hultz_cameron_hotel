@@ -5,6 +5,7 @@ from tkinter import messagebox
 from tkcalendar import DateEntry
 from PIL import Image, ImageTk
 
+from application.reservation import Reservation
 import gui.window_utilities as WinUtils
 from application.account import Account
 
@@ -38,20 +39,25 @@ class ManagementWindow:
         self.root.protocol("WM_DELETE_WINDOW", self.exit)
         scale = self.root.winfo_screenheight() / 1080
 
-        tk.Label(self.root, text="Logged in as: " + self.account.username, font=("Helvetica", 12)).grid(
+        label_text = ""
+        if self.account.first_login:
+            label_text = "Welcome to Rest-A-While Hotel!"
+        else:
+            label_text = "Welcome back, " + self.account.username + "!"
+
+        tk.Label(self.root, text=label_text, font=("Helvetica", 12)).grid(
             row=0, column=0, sticky="w", **WinUtils.PADDING
         )
 
-        self.sign_out_button = ttk.Button(self.root, text="Sign Out", command=self.sign_out)
-        self.sign_out_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS)
+        self.sign_out_button = ttk.Button(self.root, text="Sign Out", width=10, command=self.sign_out)
+        self.sign_out_button.grid(row=0, column=0, sticky="nes", **WinUtils.PADDING)
 
-        self.exit_button = ttk.Button(self.root, text="Exit", command=self.exit)
-        self.exit_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS)
+        self.hotel_status_button = ttk.Button(self.root, text="Hotel Status")
+        self.hotel_status_button.grid(row=0, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
         try:
             photo = Image.open("assets/hotel.png")
         except FileNotFoundError as e:
-            print(f"Error loading image: {e}")
             messagebox.showerror("Error", "Failed to load hotel image.")
             photo = None
 
@@ -85,7 +91,7 @@ class ManagementWindow:
 
         rb_defaults = {"variable": self.selected_room_type,
                           "state": "disabled",
-                          "command": lambda: [self.update_exceptions(), self.room_change()]}
+                          "command": lambda: [self.update_exceptions(), self.room_change(), self.update_room_availability()]}
 
         button_options = [
             {"text": "Twin Room", "value": "TR", **rb_defaults},
@@ -160,6 +166,12 @@ class ManagementWindow:
 
         self.update_exceptions()
 
+        if self.account.first_login:
+            result = messagebox.askyesno("Welcome!", "Welcome to Rest-A-While Hotel! Do you want to go on a welcome tour?")
+
+            if result:
+                print("Tour")
+
     def update_exceptions(self):
         room_type = self.selected_room_type.get()
         floor = self.selected_floor.get()
@@ -174,6 +186,8 @@ class ManagementWindow:
             self.exception_label.config(text="Check-out date must be after check-in date.")
         elif check_in < datetime.date.today():
             self.exception_label.config(text="Check-in date cannot be in the past.")
+        elif not Reservation.is_room_available(floor, room_type, check_in, check_out):
+            self.exception_label.config(text="The selected room is not available for the chosen dates.")
         else:
             self.exception_label.config(text="")
 
@@ -208,7 +222,6 @@ class ManagementWindow:
             return
 
         self.disable_room_type("ALL")
-        self.selected_room_type.set("Room Type")
 
         for rooms in room_types:
             for room in room_types[rooms]:
@@ -221,9 +234,21 @@ class ManagementWindow:
     def floor_change(self, floor):
         self.selected_floor.set(floor)
         self.update_room_availability()
+
+        sold_out_types = []
+        for button in self.radio_buttons:
+            if button.cget("state") == "disabled":
+                sold_out_types.append(button.cget("text"))
+
+        if sold_out_types:
+            if len(sold_out_types) == 5:
+                messagebox.showinfo("Sold Out", "All room types are sold out for the selected floor and dates.")
+            else:
+                messagebox.showinfo("Sold Out", "The following room types are sold out for the selected floor and dates: " + ", ".join(sold_out_types))
         
     def room_change(self):
         self.book_button.config(state="normal")
+        self.update_room_availability()
         self.update_exceptions()
 
     # Takes in a list of room types to be enabled/disabled or ALL
@@ -239,7 +264,6 @@ class ManagementWindow:
 
     def enable_buttons(self):
         self.sign_out_button.config(state="normal")
-        self.exit_button.config(state="normal")
         self.book_button.config(state="normal")
         self.view_bookings_button.config(state="normal")
 
@@ -254,7 +278,6 @@ class ManagementWindow:
 
     def disable_buttons(self):
         self.sign_out_button.config(state="disabled")
-        self.exit_button.config(state="disabled")
         self.book_button.config(state="disabled")
         self.view_bookings_button.config(state="disabled")
 
@@ -272,11 +295,12 @@ class ManagementWindow:
         check_out = self.check_out_date.get_date()
 
         self.update_exceptions()
+        self.update_room_availability()
 
         if self.exception_label.cget("text"):
             messagebox.showerror("Error", self.exception_label.cget("text"))
             return
-        
+
         self.disable_buttons()
         new_booking_gui = NewBookingGUI(room, floor, check_in, check_out)
         new_booking_gui.root.wait_window()

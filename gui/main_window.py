@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 
 from PIL import Image, ImageTk
 
@@ -47,7 +48,7 @@ class MainWindow:
         try:
             photo = Image.open("assets/hotel_exterior.jpg")
         except FileNotFoundError as e:
-            print(f"Error loading image: {e}")
+            messagebox.showerror("Error", "Failed to load hotel image.")
             photo = None
 
         if photo is not None:

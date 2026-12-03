@@ -8,9 +8,11 @@ class Account:
 
     def __init__(self, username: str, password: str, password_type: str = "text") -> None:
         self.username = username
+        self.first_login = False
 
         if password_type == "text":
             password_bytes = password.encode('utf-8')
+            self.first_login = True
             self.password_hash = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
         elif password_type == "hash":
             self.password_hash = password.encode('utf-8')
@@ -24,6 +26,10 @@ class Account:
     @staticmethod
     def sign_out() -> None:
         global active_account
+
+        assert active_account is not None
+        active_account.first_login = False
+
         active_account = None
 
     @staticmethod
