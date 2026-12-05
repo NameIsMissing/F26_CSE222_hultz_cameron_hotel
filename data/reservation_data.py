@@ -1,6 +1,8 @@
 import pickle
 from tkinter import messagebox
 
+from data.hotel_data import HotelData
+
 RESERVATIONS = []
 
 class ReservationData:
@@ -23,6 +25,19 @@ class ReservationData:
             print("Loading reservation data...")
             with open("data/reservation.pkl", "rb") as file:
                 RESERVATIONS = pickle.load(file)
+
+            hotel = HotelData.hotel()
+            for reservation in RESERVATIONS:
+                for room in hotel[reservation.floor][reservation.type]:
+                    if room.number == reservation.room.number:
+                        reservation.room = room
+                        break
+                else:
+                    raise ValueError(
+                        f"Room {reservation.room.number} for reservation "
+                        f"{reservation.name!r} was not found in hotel data."
+                    )
+
             print("Reservation data loaded successfully.")
         except (pickle.UnpicklingError, EOFError):
             print("Reservation data could not be loaded. The file may be corrupted.")

@@ -305,6 +305,9 @@ class ManagementWindow:
         new_booking_gui = NewBookingGUI(room, floor, check_in, check_out)
         new_booking_gui.root.wait_window()
 
+        HotelData.save_hotel_data()
+        ReservationData.save_reservation_data()
+
         self.enable_buttons()
         self.update_exceptions()
         self.update_room_availability()
@@ -313,6 +316,9 @@ class ManagementWindow:
         self.disable_buttons()
         view_bookings_gui = ViewBookingsGUI()
         view_bookings_gui.root.wait_window()
+
+        HotelData.save_hotel_data()
+        ReservationData.save_reservation_data()
 
         self.enable_buttons()
         self.update_exceptions()
@@ -324,6 +330,10 @@ class ManagementWindow:
 
     def sign_out(self):
         Account.sign_out()
+
+        HotelData.save_hotel_data()
+        ReservationData.save_reservation_data()
+
         self.root.destroy()
         self.main_window.root.deiconify()
 

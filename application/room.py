@@ -38,7 +38,7 @@ class Room:
         for booking in self.bookings:
             booking_in = booking[0]
             booking_out = booking[1]
-
+                        
             if booking_in < check_out and booking_out > check_in:
                 return False
         return True

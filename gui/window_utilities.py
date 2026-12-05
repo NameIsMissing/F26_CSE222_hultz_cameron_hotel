@@ -13,8 +13,8 @@ scale = SCREEN_HEIGHT / 1080
 root.destroy()
 
 # Default padding values that are correctly scaled. 
-PADX = int(5 * scale)
-PADY = int(5 * scale)
+PADX = int(3 * scale)
+PADY = int(3 * scale)
 
 # Packed for use in .grid
 PADDING: _padding = {

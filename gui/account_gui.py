@@ -5,6 +5,8 @@ from tkinter import ttk
 import gui.window_utilities as WinUtils
 from application.account import Account
 
+from data.account_data import AccountData
+
 class AccountGUI:
     def __init__(self):
         self.root = tk.Toplevel()
@@ -85,4 +87,7 @@ class AccountGUI:
 
         Account(username, password)
         messagebox.showinfo("Success", "Account created successfully!", parent=self.root)
+
+        AccountData.save_accounts()
+
         self.root.destroy()

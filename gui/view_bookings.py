@@ -22,18 +22,21 @@ class ViewBookingsGUI:
         scale = self.root.winfo_screenheight() / 1080
 
 
-        self.reservation_list = ttk.Treeview(self.root, columns=("name", "floor", "type", "in_date", "out_date"), show="headings")
+
+        self.reservation_list = ttk.Treeview(self.root, columns=("name", "floor", "type", "room_number", "in_date", "out_date"), show="headings")
         self.reservation_list.heading("name", text="Name")
         self.reservation_list.heading("floor", text="Floor")
         self.reservation_list.heading("type", text="Type")
+        self.reservation_list.heading("room_number", text="Number")
         self.reservation_list.heading("in_date", text="Check-In")
         self.reservation_list.heading("out_date", text="Check-Out")
 
-        self.reservation_list.column("name", width=int(200 * scale))
+        self.reservation_list.column("name", width=int(190 * scale))
         self.reservation_list.column("floor", width=int(100 * scale))
-        self.reservation_list.column("type", width=int(90 * scale))
-        self.reservation_list.column("in_date", width=int(100 * scale))
-        self.reservation_list.column("out_date", width=int(100 * scale))
+        self.reservation_list.column("type", width=int(50 * scale))
+        self.reservation_list.column("room_number", width=int(70 * scale))
+        self.reservation_list.column("in_date", width=int(90 * scale))
+        self.reservation_list.column("out_date", width=int(90 * scale))
 
         self.reservation_list.grid(row=0, column=0, columnspan=3, **WinUtils.WIDGET_DEFAULTS)
 
@@ -58,6 +61,7 @@ class ViewBookingsGUI:
                 reservation.name,
                 reservation.floor,
                 reservation.type,
+                reservation.room.number,
                 reservation.check_in_date.strftime("%Y-%m-%d"),
                 reservation.check_out_date.strftime("%Y-%m-%d")
             ))
@@ -83,15 +87,19 @@ class ViewBookingsGUI:
 
         selected_item = next(iter(selected_items))
         reservation_values = self.reservation_list.item(selected_item, 'values')
-        name, floor, type, check_in_str, check_out_str = reservation_values
+        name, floor, type, number, check_in_str, check_out_str = reservation_values
         check_in_date = date.fromisoformat(check_in_str)
         check_out_date = date.fromisoformat(check_out_str)
+
+        
 
         # Find the reservation object
         for reservation in ReservationData.resevations():
             if (reservation.name == name and reservation.floor == floor and
-                reservation.type == type and reservation.check_in_date == check_in_date and
+                reservation.type == type and reservation.room.number == int(number) and
+                reservation.check_in_date == check_in_date and
                 reservation.check_out_date == check_out_date):
+
                 return reservation
 
         messagebox.showerror("Error", "Selected booking not found.", parent=self.root)
