@@ -16,8 +16,14 @@ from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
 from data.account_data import AccountData
 
-### TODO: show why room is disabled, say ROOM TYPE is sold out for floor X
-#   TODO: Save changes to file when a change is made, (call save function after wait_window())
+# Markers are normalized so they sacle to image size
+ROOM_MARKER_POSITIONS = {
+    "KR": ((0.46, 0.10), (0.54, 0.10), (0.31, 0.63), (0.69, 0.63)),
+    "TR": ((0.26, 0.54), (0.74, 0.54)),
+    "DR": ((0.28, 0.14), (0.72, 0.14), (0.41, 0.81), (0.59, 0.81)),
+    "CR": ((0.38, 0.11), (0.62, 0.11), (0.37, 0.72), (0.63, 0.72)),
+    "CS": ((0.23, 0.38), (0.77, 0.38)),
+}
 
 class ManagementWindow:
     def __init__(self, main_window):
@@ -61,12 +67,48 @@ class ManagementWindow:
             messagebox.showerror("Error", "Failed to load hotel image.")
             photo = None
 
+        self.room_availability_markers: dict[int, int] = {}
         if photo is not None:
-            photo = photo.resize((int(360 * scale), int(315 * scale)))
+            image_width = int(360 * scale)
+            image_height = int(315 * scale)
+            photo = photo.resize((image_width, image_height))
             photo = ImageTk.PhotoImage(photo)
-            self.hotel_photoimage = tk.Label(self.root, image=photo)
-            self.hotel_photoimage.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
+
+            self.hotel_canvas = tk.Canvas(
+                self.root,
+                width=image_width,
+                height=image_height,
+                highlightthickness=0,
+                borderwidth=0,
+            )
+
+            self.hotel_canvas.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
+            self.hotel_canvas.create_image(0, 0, anchor=tk.NW, image=photo)
             self.hotel_image = photo
+
+            ground_floor_rooms = HotelData.hotel()["Ground Floor"]
+
+            for room_type, rooms in ground_floor_rooms.items():
+                positions = ROOM_MARKER_POSITIONS[room_type]
+
+                if len(rooms) != len(positions):
+                    raise ValueError(f"Room marker positions do not match {room_type} room count.")
+
+                # associating rooms with a circle on the canvas
+                for room, (x_ratio, y_ratio) in zip(rooms, positions):
+                    x = image_width * x_ratio
+                    y = image_height * y_ratio
+                    radius = 6 * scale
+                    
+                    self.room_availability_markers[room.number % 100] = self.hotel_canvas.create_oval(
+                        x - radius,
+                        y - radius,
+                        x + radius,
+                        y + radius,
+                        fill="#9e9e9e",
+                        outline="white",
+                        width=max(1, int(scale)),
+                    )
 
 
         self.selected_floor = tk.StringVar(value="Select Floor")
@@ -214,6 +256,8 @@ class ManagementWindow:
 
         if floor == "Select Floor":
             self.disable_room_type("ALL")
+            for marker in self.room_availability_markers.values():
+                self.hotel_canvas.itemconfigure(marker, fill="#9e9e9e")
             return
 
         room_types = HotelData.hotel()[floor]
@@ -223,11 +267,20 @@ class ManagementWindow:
 
         self.disable_room_type("ALL")
 
-        for rooms in room_types:
-            for room in room_types[rooms]:
-                if room.is_room_available(check_in, check_out):
-                    self.enable_room_type([room.type])
-                    break
+        for _, rooms in room_types.items():
+            room_type_available = False
+            for room in rooms:
+                available = room.is_room_available(check_in, check_out)
+                marker = self.room_availability_markers.get(room.number % 100)
+                if marker is not None:
+                    self.hotel_canvas.itemconfigure(
+                        marker,
+                        fill="#43a047" if available else "#e53935",
+                    )
+                room_type_available = available
+
+            if room_type_available:
+                self.enable_room_type([room.type])
 
         self.update_exceptions()
             
@@ -254,7 +307,8 @@ class ManagementWindow:
     # Takes in a list of room types to be enabled/disabled or ALL
     def enable_room_type(self, room_type: list[str] | str):
         for button in self.radio_buttons:
-            if room_type == "ALL" or button.cget("text") in room_type:
+            text = button.cget("text")
+            if room_type == "ALL" or text in room_type:
                 button.config(state="normal")
 
     def disable_room_type(self, room_type: list[str] | str):

@@ -76,7 +76,7 @@ class BookingInfo:
         # Payment info
         self.payment_info = tk.LabelFrame(self.root, text="Payment Information")
         self.payment_info.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
-        WinUtils.row_col_configure(self.payment_info, 2, 2)
+        WinUtils.row_col_configure(self.payment_info, 5, 2)
 
         stay_length = BookingInfo.calculate_stay_length(reservation)
 

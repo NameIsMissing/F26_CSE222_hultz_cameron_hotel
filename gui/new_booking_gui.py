@@ -29,117 +29,85 @@ class NewBookingGUI:
         WinUtils.row_col_configure(self.root, 4, 2)
         scale = self.root.winfo_screenheight() / 1080
 
-        # Personal info section
+        ### PERSONAL INFO SECTION ###
         self.personal_info = tk.LabelFrame(self.root, text="Personal Information")
         self.personal_info.grid(row=0, column=0, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.personal_info, 2, 4)
 
-        self.first_name_label = tk.Label(self.personal_info, text="First Name:")
-        self.first_name_label.grid(row=0, column=0, sticky="e", **WinUtils.PADDING)
-        self.first_name_entry = tk.Entry(self.personal_info, width=20)
-        self.first_name_entry.grid(row=0, column=1, sticky="w", **WinUtils.PADDING)
-        self.first_name_entry.bind("<FocusOut>", lambda event: self.update_exceptions())
-        self.first_name_entry.bind("<Return>", lambda event: self.last_name_entry.focus_force())
-        self.first_name_entry.focus_force()
+        self.personal_info_entries = {}
 
-        self.last_name_label = tk.Label(self.personal_info, text="Last Name:")
-        self.last_name_label.grid(row=0, column=2, sticky="e", **WinUtils.PADDING)
-        self.last_name_entry = tk.Entry(self.personal_info, width=20)
-        self.last_name_entry.grid(row=0, column=3, sticky="w", **WinUtils.PADDING)
-        self.last_name_entry.bind("<FocusOut>", lambda event: self.update_exceptions())
-        self.last_name_entry.bind("<Return>", lambda event: self.email_entry.focus_force())
+        labels = [
+            ("First Name:", lambda _: self.personal_info_entries["Last Name:"].focus_force()),
+            ("Last Name:", lambda _: self.personal_info_entries["Email:"].focus_force()),
+            ("Email:", lambda _: self.personal_info_entries["Phone Number:"].focus_force()),
+            ("Phone Number:", lambda _: self.attempt_booking())
+        ]
 
-        self.email_label = tk.Label(self.personal_info, text="Email:")
-        self.email_label.grid(row=1, column=0, sticky="e", **WinUtils.PADDING)
-        self.email_entry = tk.Entry(self.personal_info, width=20)
-        self.email_entry.grid(row=1, column=1, sticky="w", **WinUtils.PADDING)
-        self.email_entry.bind("<FocusOut>", lambda event: self.update_exceptions())
-        self.email_entry.bind("<Return>", lambda event: self.phone_entry.focus_force())
+        for i, label in enumerate(labels):
+            text, command = label
 
-        self.phone_label = tk.Label(self.personal_info, text="Phone Number:")
-        self.phone_label.grid(row=1, column=2, sticky="e", **WinUtils.PADDING)
-        self.phone_entry = tk.Entry(self.personal_info, width=20)
-        self.phone_entry.grid(row=1, column=3, sticky="w", **WinUtils.PADDING)
-        self.phone_entry.bind("<FocusOut>", lambda event: self.update_exceptions())
-        self.phone_entry.bind("<Return>", lambda event: self.attempt_booking())
+            label = tk.Label(self.personal_info, text=text)
+            label.grid(row=(i // 2), column=(i % 2) * 2, sticky="e", **WinUtils.PADDING)
 
-        # Stay info section
+            entry = tk.Entry(self.personal_info)
+            entry.grid(row=(i // 2), column=(i % 2) * 2 + 1, sticky="w", **WinUtils.PADDING)
+
+            entry.bind("<FocusOut>", lambda _: self.update_exceptions())
+            entry.bind("<Return>", command)
+
+            self.personal_info_entries[text] = entry
+
+        self.personal_info_entries["First Name:"].focus_force()
+
+        ### STAY INFO SECTION ###
         self.stay_info = tk.LabelFrame(self.root, text="Room Information")
         self.stay_info.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
-        WinUtils.row_col_configure(self.stay_info, 4, 2)
+        WinUtils.row_col_configure(self.stay_info, 5, 2)
 
-        self.floor_label = tk.Label(self.stay_info, text="Floor:")
-        self.floor_label.grid(row=0, column=0, sticky="e", **WinUtils.PADDING)
-        self.floor_entry = tk.Entry(self.stay_info, width=15)
-        self.floor_entry.insert(0, self.floor)
-        self.floor_entry.grid(row=0, column=1, sticky="w", **WinUtils.PADDING)
-        self.floor_entry.config(state="readonly")
+        stay_info = [
+            ("Floor:", self.floor),
+            ("Room Type:", ROOM_TYPES[self.room_type]["name"]),
+            ("Room Number:", "To be assigned"),
+            ("Check-in Date:", str(self.check_in)),
+            ("Check-out Date:", str(self.check_out))
+        ]
 
-        self.room_type_label = tk.Label(self.stay_info, text="Room Type:")
-        self.room_type_label.grid(row=1, column=0, sticky="e", **WinUtils.PADDING)
-        self.room_type_entry = tk.Entry(self.stay_info, width=15)
-        self.room_type_entry.insert(0, ROOM_TYPES[self.room_type]["name"])
-        self.room_type_entry.grid(row=1, column=1, sticky="w", **WinUtils.PADDING)
-        self.room_type_entry.config(state="readonly")
+        for i, info in enumerate(stay_info):
+            text, value = info
 
-        self.check_in_date_label = tk.Label(self.stay_info, text="Check-in Date:")
-        self.check_in_date_label.grid(row=2, column=0, sticky="e", **WinUtils.PADDING)
-        self.check_in_date = tk.Entry(self.stay_info, width=15)
-        self.check_in_date.insert(0, str(self.check_in))
-        self.check_in_date.grid(row=2, column=1, sticky="w", **WinUtils.PADDING)
-        self.check_in_date.config(state="readonly")
+            label = tk.Label(self.stay_info, text=text)
+            label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
+            entry = tk.Entry(self.stay_info, width=15)
+            entry.grid(row=i, column=1, sticky="w", **WinUtils.PADDING)
+            entry.insert(0, value)
+            entry.config(state="readonly")
 
-        self.check_out_date_label = tk.Label(self.stay_info, text="Check-out Date:")
-        self.check_out_date_label.grid(row=3, column=0, sticky="e", **WinUtils.PADDING)
-        self.check_out_date = tk.Entry(self.stay_info, width=15)
-        self.check_out_date.insert(0, str(self.check_out))
-        self.check_out_date.grid(row=3, column=1, sticky="w", **WinUtils.PADDING)
-        self.check_out_date.config(state="readonly")
-
-        # Payment info
+        ### PAYMENT INFO SECTION ###
         self.payment_info = tk.LabelFrame(self.root, text="Payment Information")
         self.payment_info.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
-        WinUtils.row_col_configure(self.payment_info, 2, 2)
+        WinUtils.row_col_configure(self.payment_info, 5, 2)
 
-        self.nightly_rate_label = tk.Label(self.payment_info, text="Nightly Rate:")
-        self.nightly_rate_label.grid(row=0, column=0, sticky="e", **WinUtils.PADDING)
-        self.nightly_rate_entry = tk.Entry(self.payment_info, width=15)
-        self.nightly_rate_entry.insert(0, f"${ROOM_TYPES[self.room_type]['price']:.2f}")
-        self.nightly_rate_entry.grid(row=0, column=1, sticky="w", **WinUtils.PADDING)
-        self.nightly_rate_entry.config(state="readonly")
+        stay_length = self.calculate_stay_length()
 
-        self.stay_length_label = tk.Label(self.payment_info, text="Stay Length:")
-        self.stay_length_label.grid(row=1, column=0, sticky="e", **WinUtils.PADDING)
-        self.stay_length_entry = tk.Entry(self.payment_info, width=15)
-        self.stay_length_entry.insert(0, f"{self.calculate_stay_length()} night(s)")
-        self.stay_length_entry.grid(row=1, column=1, sticky="w", **WinUtils.PADDING)
-        self.stay_length_entry.config(state="readonly")
+        payment_info = [
+            ("Nightly Rate:", f"${ROOM_TYPES[self.room_type]['price']:.2f}"),
+            ("Stay Length:", f"{stay_length} night(s)"),
+            ("Subtotal:", f"${ROOM_TYPES[self.room_type]['price'] * stay_length:.2f}"),
+            ("Sales Tax (6.625%):", f"${ROOM_TYPES[self.room_type]['price'] * stay_length * 0.06625:.2f}"),
+            ("Total:", f"${(ROOM_TYPES[self.room_type]['price'] * stay_length) * 1.06625:.2f}")
+        ]
 
-        self.subtotal_label = tk.Label(self.payment_info, text="Subtotal:")
-        self.subtotal_label.grid(row=2, column=0, sticky="e", **WinUtils.PADDING)
-        self.subtotal_entry = tk.Entry(self.payment_info, width=15)
-        subtotal = ROOM_TYPES[self.room_type]["price"] * self.calculate_stay_length()
-        self.subtotal_entry.insert(0, f"${subtotal:.2f}")
-        self.subtotal_entry.grid(row=2, column=1, sticky="w", **WinUtils.PADDING)
-        self.subtotal_entry.config(state="readonly")
+        for i, info in enumerate(payment_info):
+            text, value = info
 
-        self.sales_tax_label = tk.Label(self.payment_info, text="Sales Tax (6.625%):")
-        self.sales_tax_label.grid(row=3, column=0, sticky="e", **WinUtils.PADDING)
-        self.sales_tax_entry = tk.Entry(self.payment_info, width=15)
-        sales_tax = subtotal * 0.06625
-        self.sales_tax_entry.insert(0, f"${sales_tax:.2f}")
-        self.sales_tax_entry.grid(row=3, column=1, sticky="w", **WinUtils.PADDING)
-        self.sales_tax_entry.config(state="readonly")
+            label = tk.Label(self.payment_info, text=text)
+            label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
-        self.stay_info_total_label = tk.Label(self.payment_info, text="Total:")
-        self.stay_info_total_label.grid(row=4, column=0, sticky="e", **WinUtils.PADDING)
-        self.stay_info_total_entry = tk.Entry(self.payment_info, width=15)
-        total = subtotal + sales_tax
-        self.stay_info_total_entry.insert(0, f"${total:.2f}")
-        self.stay_info_total_entry.grid(row=4, column=1, sticky="w", **WinUtils.PADDING)
-        self.stay_info_total_entry.config(state="readonly")
-
+            entry = tk.Entry(self.payment_info, width=15)
+            entry.grid(row=i, column=1, sticky="w", **WinUtils.PADDING)
+            entry.insert(0, value)
+            entry.config(state="readonly")
 
         ### BOTTOM PANEL ###
 
@@ -158,10 +126,10 @@ class NewBookingGUI:
         self.update_exceptions()
 
     def update_exceptions(self):
-        first_name = self.first_name_entry.get()
-        last_name = self.last_name_entry.get()
-        email = self.email_entry.get()
-        phone = self.phone_entry.get()
+        first_name = self.personal_info_entries['First Name:'].get()
+        last_name = self.personal_info_entries['Last Name:'].get()
+        email = self.personal_info_entries['Email:'].get()
+        phone = self.personal_info_entries['Phone Number:'].get()
 
         # use regex for email and phone
         if not first_name or not last_name:
@@ -187,14 +155,19 @@ class NewBookingGUI:
         check_in = self.check_in
         check_out = self.check_out
 
+        first_name = self.personal_info_entries['First Name:'].get()
+        last_name = self.personal_info_entries['Last Name:'].get()
+        email = self.personal_info_entries['Email:'].get()
+        phone = self.personal_info_entries['Phone Number:'].get()
+
         customer_info = {
-            "name": f"{self.first_name_entry.get()} {self.last_name_entry.get()}",
-            "email": self.email_entry.get(),
-            "phone_number": self.phone_entry.get()
+            "name": f"{first_name} {last_name}",
+            "email": email,
+            "phone_number": phone
         }
 
         if Reservation.is_room_available(floor, room_type, check_in, check_out):
-            reservation = Reservation(customer_info, floor, room_type, check_in, check_out)
+            Reservation(customer_info, floor, room_type, check_in, check_out)
             messagebox.showinfo("Success",
                 f"Booking successful for {customer_info['name']} in " + \
                 f"a {ROOM_TYPES[room_type]['name']} on {floor}.",
