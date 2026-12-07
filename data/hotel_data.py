@@ -3,7 +3,7 @@ from tkinter import messagebox
 
 from application.room import Room
 
-HOTEL: dict = {
+HOTEL: dict[str, dict[str, list[Room]]] = {
     "Ground Floor": {
         "KR": [Room("King Room", 101), Room("King Room", 102), Room("King Room", 103), Room("King Room", 104)],
         "TR": [Room("Twin Room", 105), Room("Twin Room", 106)],
@@ -62,8 +62,6 @@ class HotelData:
         except FileNotFoundError:
             print("No hotel data file found, a new file will be created.")
 
-            
-
     @staticmethod
-    def hotel() -> dict:
+    def hotel() -> dict[str, dict[str, list[Room]]]:
         return HOTEL

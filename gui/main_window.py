@@ -11,6 +11,7 @@ from application.account import Account
 from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
 from gui.management_window import ManagementWindow
+from gui.credits import CreditsWindow
 
 from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
@@ -61,7 +62,7 @@ class MainWindow:
             photo = None
 
         if photo is not None:
-            photo = photo.resize((int(600 * scale), int(320 * scale)))
+            photo = photo.resize((int(594 * scale), int(320 * scale)))
             photo = ImageTk.PhotoImage(photo)
             self.hotel_photoimage = tk.Label(top_frame, image=photo)
             self.hotel_photoimage.grid(row=0, column=0, **WinUtils.WIDGET_DEFAULTS)
@@ -89,6 +90,8 @@ class MainWindow:
             self.buttons.append(btn)
 
         WinUtils.center_window(self.root)
+
+        self.hotel_photoimage.lower()
 
         tk.mainloop()
 
@@ -121,7 +124,10 @@ class MainWindow:
         self.enable_buttons()
 
     def credits(self):
-        pass
+        credits_window = CreditsWindow()
+        self.disable_buttons()
+        credits_window.root.wait_window()
+        self.enable_buttons()
 
     # Data storage when closing
     def exit(self):

@@ -6,11 +6,13 @@ from tkcalendar import DateEntry
 from PIL import Image, ImageTk
 
 from application.reservation import Reservation
-import gui.window_utilities as WinUtils
 from application.account import Account
 
+import gui.window_utilities as WinUtils
 from gui.new_booking_gui import NewBookingGUI
 from gui.view_bookings import ViewBookingsGUI
+from gui.chatbot import ChatbotWindow
+from gui.hotel_status import HotelStatusWindow
 
 from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
@@ -58,8 +60,11 @@ class ManagementWindow:
         self.sign_out_button = ttk.Button(self.root, text="Sign Out", width=10, command=self.sign_out)
         self.sign_out_button.grid(row=0, column=0, sticky="nes", **WinUtils.PADDING)
 
-        self.hotel_status_button = ttk.Button(self.root, text="Hotel Status")
-        self.hotel_status_button.grid(row=0, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
+        self.hotel_status_button = ttk.Button(self.root, text="Hotel Status", command=self.open_hotel_status)
+        self.hotel_status_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS)
+
+        self.chatbot_button = ttk.Button(self.root, text="Chatbot", command=self.open_chatbot)
+        self.chatbot_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS)
 
         try:
             photo = Image.open("assets/hotel.png")
@@ -169,7 +174,7 @@ class ManagementWindow:
 
         self.check_in_date.grid(row=0, column=1)
 
-        self.check_in_date.bind("<<DateEntrySelected>>", lambda event:
+        self.check_in_date.bind("<<DateEntrySelected>>", lambda _:
                                 [self.update_room_availability(),
                                  self.update_exceptions(),
                                  self.update_date_selector()])
@@ -190,7 +195,7 @@ class ManagementWindow:
         self.check_out_date.set_date(datetime.date.today() + datetime.timedelta(days=1))
         self.check_out_date.grid(row=1, column=1)
 
-        self.check_out_date.bind("<<DateEntrySelected>>", lambda event:
+        self.check_out_date.bind("<<DateEntrySelected>>", lambda _:
                                  [self.update_room_availability(),
                                   self.update_exceptions()])
 
@@ -203,6 +208,17 @@ class ManagementWindow:
 
         self.view_bookings_button = ttk.Button(self.root, text="View Existing Bookings", command=self.view_bookings)
         self.view_bookings_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
+
+        self.widgets = [
+            self.sign_out_button,
+            self.hotel_status_button,
+            self.chatbot_button,
+            self.floor_selector,
+            self.check_in_date,
+            self.check_out_date,
+            self.book_button,
+            self.view_bookings_button
+        ]
 
         WinUtils.center_window(self.root)
 
@@ -317,28 +333,16 @@ class ManagementWindow:
                 button.config(state="disabled")
 
     def enable_buttons(self):
-        self.sign_out_button.config(state="normal")
-        self.book_button.config(state="normal")
-        self.view_bookings_button.config(state="normal")
-
-        self.check_in_date.config(state="normal")
-        self.check_out_date.config(state="normal")
-
-        self.floor_selector.config(state="normal")
-        self.check_in_date.config(state="normal")
-        self.check_out_date.config(state="normal")
+        for widget in self.widgets:
+            widget.config(state="normal")
 
         self.enable_room_type("ALL")
+        self.update_room_availability()
+        self.update_exceptions()
 
     def disable_buttons(self):
-        self.sign_out_button.config(state="disabled")
-        self.book_button.config(state="disabled")
-        self.view_bookings_button.config(state="disabled")
-
-        self.check_in_date.config(state="disabled")
-        self.check_out_date.config(state="disabled")
-
-        self.floor_selector.config(state="disabled")
+        for widget in self.widgets:
+            widget.config(state="disabled")
 
         self.disable_room_type("ALL")
 
@@ -381,6 +385,16 @@ class ManagementWindow:
         if self.selected_floor.get() == "Select Floor":
             self.disable_room_type("ALL")
             self.book_button.config(state="disabled")
+
+    def open_hotel_status(self):
+        self.hotel_status_button.config(state="disabled")
+        HotelStatusWindow(self.hotel_status_button)
+
+    def open_chatbot(self):
+        self.disable_buttons()
+        chatbot_window = ChatbotWindow()
+        chatbot_window.root.wait_window()
+        self.enable_buttons()
 
     def sign_out(self):
         Account.sign_out()
