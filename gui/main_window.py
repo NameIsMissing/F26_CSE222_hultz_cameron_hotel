@@ -1,13 +1,12 @@
 import tkinter as tk
-from tkinter import ttk
 from tkinter import messagebox
 
 from PIL import Image, ImageTk
 
-import gui.window_utilities as WinUtils
-
 from application.account import Account
+from application.reservation import Reservation
 
+import gui.window_utilities as WinUtils
 from gui.account_gui import AccountGUI
 from gui.login_gui import LoginGUI
 from gui.management_window import ManagementWindow
@@ -54,7 +53,7 @@ class MainWindow:
         if photo is not None:
             photo = photo.resize((int(594 * scale), int(320 * scale)))
             photo = ImageTk.PhotoImage(photo)
-            self.hotel_photoimage = tk.Label(top_frame, image=photo)
+            self.hotel_photoimage = tk.Label(top_frame, image=photo, borderwidth=0)
             self.hotel_photoimage.grid(row=0, column=0, **WinUtils.WIDGET_DEFAULTS)
             self.hotel_photoimage.lower()  # Send the image to the back
             self.hotel_image = photo
@@ -63,8 +62,9 @@ class MainWindow:
 
         button_options = [
             {"text": "Login", "command": self.login},
-            {"text": "Create Account", "command": self.create_account},
+            {"text": "Create\nAccount", "command": self.create_account},
             {"text": "Credits", "command": self.credits},
+            {"text": "Example\nData", "command": Reservation.example_data},
             {"text": "Exit", "command": self.exit}
         ]
 
@@ -77,9 +77,11 @@ class MainWindow:
                             **WinUtils.BUTTON_CONFIG)
             btn.config(font=("Arial", 12, "bold"))
 
-            btn.grid(row=0, column=i, **WinUtils.WIDGET_DEFAULTS)
+            btn.grid(row=0, column=i, ipadx=20, **WinUtils.WIDGET_DEFAULTS)
 
             self.buttons.append(btn)
+
+        self.buttons[4].config(bg="#E91D19", activebackground="#DF483A")  # Exit button red
 
         WinUtils.center_window(self.root)
 

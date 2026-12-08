@@ -1,4 +1,3 @@
-import logging
 import pickle
 from tkinter import messagebox
 

@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import messagebox
-from tkinter import ttk
 
 import gui.window_utilities as WinUtils
 from application.account import Account

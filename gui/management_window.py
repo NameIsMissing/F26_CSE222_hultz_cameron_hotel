@@ -1,7 +1,5 @@
-import typing
 import datetime
 import tkinter as tk
-from tkinter import ttk
 from tkinter import messagebox
 from tkcalendar import DateEntry
 from PIL import Image, ImageTk
@@ -106,14 +104,15 @@ class ManagementWindow:
                 width=image_width,
                 height=image_height,
                 highlightthickness=0,
-                bg=WinUtils.BG_COLOR
+                bg=WinUtils.BG_COLOR,
+                borderwidth=0
             )
 
             self.hotel_canvas.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
             self.hotel_canvas.create_image(0, 0, anchor=tk.NW, image=photo)
             self.hotel_image = photo
 
-            ground_floor_rooms = HotelData.hotel()["Ground Floor"]
+            ground_floor_rooms = HotelData.hotel()["Floor 1"]
 
             for room_type, rooms in ground_floor_rooms.items():
                 positions = ROOM_MARKER_POSITIONS[room_type]
@@ -143,7 +142,7 @@ class ManagementWindow:
         self.floor_selector = tk.OptionMenu(
             self.root,
             self.selected_floor,
-            "Ground Floor",
+            "Floor 1",
             "Floor 2",
             "Floor 3",
             command=self.floor_change
@@ -331,8 +330,9 @@ class ManagementWindow:
 
         self.disable_room_type("ALL")
 
+        types_to_enable = []
+
         for _, rooms in room_types.items():
-            room_type_available = False
             for room in rooms:
                 available = room.is_room_available(check_in, check_out)
                 marker = self.room_availability_markers.get(room.number % 100)
@@ -341,11 +341,10 @@ class ManagementWindow:
                         marker,
                         fill="#43a047" if available else "#e53935",
                     )
-                room_type_available = available
+                if available and not types_to_enable.__contains__(room.type):
+                    types_to_enable.append(room.type)
 
-            if room_type_available:
-                self.enable_room_type([room.type])
-
+        self.enable_room_type(types_to_enable)
         self.update_exceptions()
             
     def floor_change(self, floor):

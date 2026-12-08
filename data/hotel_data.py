@@ -4,7 +4,7 @@ from tkinter import messagebox
 from application.room import Room
 
 HOTEL: dict[str, dict[str, list[Room]]] = {
-    "Ground Floor": {
+    "Floor 1": {
         "KR": [Room("King Room", 101), Room("King Room", 102), Room("King Room", 103), Room("King Room", 104)],
         "TR": [Room("Twin Room", 105), Room("Twin Room", 106)],
         "DR": [Room("Deluxe King Room", 107), Room("Deluxe King Room", 108), Room("Deluxe King Room", 109), Room("Deluxe King Room", 110)],

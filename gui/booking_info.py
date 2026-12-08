@@ -1,6 +1,5 @@
 import tkinter as tk
 from tkinter import messagebox
-from datetime import date
 
 from application.reservation import Reservation
 
@@ -105,6 +104,7 @@ class BookingInfo:
         self.cancel_button.grid(row=2, column=0, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
+        self.exit_button.config(bg="#E91D19", activebackground="#DF483A")  # Exit button red
         self.exit_button.grid(row=2, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)

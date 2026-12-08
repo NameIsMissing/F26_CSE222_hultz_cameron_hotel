@@ -28,25 +28,26 @@ class ViewBookingsGUI:
                         foreground="white",
                         fieldbackground=WinUtils.BG_COLOR,
                         font=("Arial", 10),
-                        relief="flat"
-        )
+                        relief="flat")
         style.configure("Treeview.Heading",
-                        background=WinUtils.BG_COLOR_LIGHT,
+                        background=WinUtils.BG_COLOR,
                         foreground="white",
-                        font=("Arial", 10)
-        )
+                        font=("Arial", 10))
+        style.map("Treeview.Heading",
+                  background=[("active", WinUtils.BG_COLOR_LIGHT),
+                              ("pressed", WinUtils.BG_COLOR_LIGHT)])
 
         self.reservation_list = ttk.Treeview(self.root, columns=("name", "floor", "type", "room_number", "in_date", "out_date"), show="headings")
-        
-        self.reservation_list.heading("name", text="Name")
-        self.reservation_list.heading("floor", text="Floor")
-        self.reservation_list.heading("type", text="Type")
-        self.reservation_list.heading("room_number", text="Number")
-        self.reservation_list.heading("in_date", text="Check-In")
-        self.reservation_list.heading("out_date", text="Check-Out")
+        self._sort_reverse = {}
+        self.reservation_list.heading("name", text="Name", command=lambda: self.sort_reservations("name"))
+        self.reservation_list.heading("floor", text="Floor", command=lambda: self.sort_reservations("floor"))
+        self.reservation_list.heading("type", text="Type", command=lambda: self.sort_reservations("type"))
+        self.reservation_list.heading("room_number", text="Number", command=lambda: self.sort_reservations("room_number"))
+        self.reservation_list.heading("in_date", text="Check-In", command=lambda: self.sort_reservations("in_date"))
+        self.reservation_list.heading("out_date", text="Check-Out", command=lambda: self.sort_reservations("out_date"))
 
-        self.reservation_list.column("name", width=int(190 * scale))
-        self.reservation_list.column("floor", width=int(100 * scale))
+        self.reservation_list.column("name", width=int(230 * scale))
+        self.reservation_list.column("floor", width=int(60 * scale))
         self.reservation_list.column("type", width=int(50 * scale))
         self.reservation_list.column("room_number", width=int(70 * scale))
         self.reservation_list.column("in_date", width=int(90 * scale))
@@ -63,6 +64,7 @@ class ViewBookingsGUI:
         self.cancel_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
+        self.exit_button.config(bg="#E91D19", activebackground="#DF483A")  # Exit button red
         self.exit_button.grid(row=1, column=2, ipadx=25, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
@@ -70,7 +72,12 @@ class ViewBookingsGUI:
     def populate_reservations(self):
         self.reservation_list.delete(*self.reservation_list.get_children())
 
-        for reservation in ReservationData.resevations():
+        reservations = sorted(
+            ReservationData.resevations(),
+            key=lambda reservation: (reservation.room.number, reservation.type)
+        )
+
+        for reservation in reservations:
             self.reservation_list.insert("", tk.END, values=(
                 reservation.name,
                 reservation.floor,
@@ -79,6 +86,24 @@ class ViewBookingsGUI:
                 reservation.check_in_date.strftime("%Y-%m-%d"),
                 reservation.check_out_date.strftime("%Y-%m-%d")
             ))
+
+    def sort_reservations(self, column: str):
+        reverse = self._sort_reverse.get(column, False)
+        items = list(self.reservation_list.get_children(""))
+
+        def sort_key(item: str):
+            value = self.reservation_list.set(item, column)
+            if column == "room_number":
+                return int(value)
+            if column in ("in_date", "out_date"):
+                return date.fromisoformat(value)
+            return value.casefold()
+
+        items.sort(key=sort_key, reverse=reverse)
+        for index, item in enumerate(items):
+            self.reservation_list.move(item, "", index)
+
+        self._sort_reverse[column] = not reverse
 
     def disable_buttons(self):
         self.view_details_button.config(state="disabled")

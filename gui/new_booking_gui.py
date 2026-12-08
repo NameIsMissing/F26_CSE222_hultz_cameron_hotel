@@ -120,6 +120,7 @@ class NewBookingGUI:
         self.book_button.grid(row=3, column=0, **WinUtils.WIDGET_DEFAULTS)
 
         self.cancel_button = tk.Button(self.root, text="Cancel", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
+        self.cancel_button.config(bg="#E91D19", activebackground="#DF483A")  # Exit button red
         self.cancel_button.grid(row=3, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
