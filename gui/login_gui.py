@@ -12,11 +12,11 @@ class LoginGUI:
         WinUtils.row_col_configure(self.root, 4, 3)
         scale = self.root.winfo_screenheight() / 1080
         
-        tk.Label(self.root, text="Login", font=("Helvetica", 16)).grid(
+        tk.Label(self.root, text="Login", font=("Helvetica", 16), **WinUtils.LABEL_CONFIG).grid(
             row=0, column=0, columnspan=3
         )
 
-        tk.Label(self.root, text="Username:").grid(row=1, column=0, sticky="e")
+        tk.Label(self.root, text="Username:", **WinUtils.LABEL_CONFIG).grid(row=1, column=0, sticky="e")
 
         self.username_entry = tk.Entry(self.root, justify="right")
         self.username_entry.grid(row=1, column=1)
@@ -24,19 +24,20 @@ class LoginGUI:
         self.username_entry.bind("<Return>", lambda _: self.password_entry.focus_force())
 
 
-        tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
+        tk.Label(self.root, text="Password:", **WinUtils.LABEL_CONFIG).grid(row=2, column=0, sticky="e")
 
         self.password_entry = tk.Entry(self.root, show="*", justify="right")
         self.password_entry.grid(row=2, column=1)
         self.password_entry.bind("<Return>", lambda _: self.attempt_login())
 
 
-        ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
+
+        tk.Button(self.root, text="Cancel", command=self.root.destroy, **WinUtils.BUTTON_CONFIG).grid(
             row=3, column=0, sticky="e"
         )
 
         
-        ttk.Button(self.root, text="Login", command=self.attempt_login).grid(
+        tk.Button(self.root, text="Login", command=self.attempt_login, **WinUtils.BUTTON_CONFIG).grid(
             row=3, column=1
         )
 

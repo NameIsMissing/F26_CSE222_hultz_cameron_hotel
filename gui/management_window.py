@@ -1,3 +1,4 @@
+import typing
 import datetime
 import tkinter as tk
 from tkinter import ttk
@@ -53,17 +54,37 @@ class ManagementWindow:
         else:
             label_text = "Welcome back, " + self.account.username + "!"
 
-        tk.Label(self.root, text=label_text, font=("Helvetica", 12)).grid(
+        tk.Label(self.root,
+                 text=label_text,
+                 font=("Helvetica", 12),
+                 bg=WinUtils.BG_COLOR,
+                 fg=WinUtils.TEXT_COLOR
+        ).grid(
             row=0, column=0, sticky="w", **WinUtils.PADDING
         )
 
-        self.sign_out_button = ttk.Button(self.root, text="Sign Out", width=10, command=self.sign_out)
+        self.sign_out_button = tk.Button(self.root, 
+                                         text="Sign Out", 
+                                         width=10,
+                                         **WinUtils.BUTTON_CONFIG,
+                                         command=self.sign_out)
+
+        # Special color for sign out button
+        self.sign_out_button.config(bg="#E53935", activebackground="#FF6F61")
         self.sign_out_button.grid(row=0, column=0, sticky="nes", **WinUtils.PADDING)
 
-        self.hotel_status_button = ttk.Button(self.root, text="Hotel Status", command=self.open_hotel_status)
+        self.hotel_status_button = tk.Button(self.root,
+                                             text="Hotel Status",
+                                             **WinUtils.BUTTON_CONFIG,
+                                             command=self.open_hotel_status)
+        
         self.hotel_status_button.grid(row=0, column=1, **WinUtils.WIDGET_DEFAULTS)
 
-        self.chatbot_button = ttk.Button(self.root, text="Chatbot", command=self.open_chatbot)
+
+        self.chatbot_button = tk.Button(self.root,
+                                        text="Chatbot",
+                                        **WinUtils.BUTTON_CONFIG,
+                                        command=self.open_chatbot)
         self.chatbot_button.grid(row=0, column=2, **WinUtils.WIDGET_DEFAULTS)
 
         try:
@@ -73,9 +94,10 @@ class ManagementWindow:
             photo = None
 
         self.room_availability_markers: dict[int, int] = {}
+
         if photo is not None:
-            image_width = int(360 * scale)
-            image_height = int(315 * scale)
+            image_width = int(388 * scale)
+            image_height = int(320 * scale)
             photo = photo.resize((image_width, image_height))
             photo = ImageTk.PhotoImage(photo)
 
@@ -84,7 +106,7 @@ class ManagementWindow:
                 width=image_width,
                 height=image_height,
                 highlightthickness=0,
-                borderwidth=0,
+                bg=WinUtils.BG_COLOR
             )
 
             self.hotel_canvas.grid(row=1, column=0, rowspan=4, **WinUtils.WIDGET_DEFAULTS)
@@ -126,11 +148,15 @@ class ManagementWindow:
             "Floor 3",
             command=self.floor_change
         )
-        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="new", **WinUtils.PADDING)
+        self.floor_selector.config(**WinUtils.BUTTON_CONFIG)
+        self.floor_selector.config(font="TKDefaultFont")
+        self.floor_selector["menu"].config(bg=WinUtils.BG_COLOR, fg=WinUtils.TEXT_COLOR, font=("Helvetica", 10))
+
+        self.floor_selector.grid(row=1, column=1, columnspan=2, sticky="nesw", **WinUtils.PADDING)
 
         # Room Type Selection 
-        self.room_type_frame = tk.LabelFrame(self.root, text="Room Type")
-        self.room_type_frame.grid(row=2, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
+        self.room_type_frame = tk.LabelFrame(self.root, text="Room Type", bg=WinUtils.BG_COLOR, fg="white")
+        self.room_type_frame.grid(row=2, column=1, columnspan=2, ipady=10, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.room_type_frame, 5, 1)
 
         self.selected_room_type = tk.StringVar(value="Room Type")
@@ -138,6 +164,12 @@ class ManagementWindow:
 
         rb_defaults = {"variable": self.selected_room_type,
                           "state": "disabled",
+                          "bg": WinUtils.BG_COLOR,
+                          "fg": WinUtils.TEXT_COLOR,
+                          "activebackground": WinUtils.BG_COLOR_LIGHT,
+                          "selectcolor": WinUtils.BG_COLOR_LIGHT,
+                          "highlightthickness": 0,
+                          "borderwidth": 0,
                           "command": lambda: [self.update_exceptions(), self.room_change(), self.update_room_availability()]}
 
         button_options = [
@@ -156,12 +188,14 @@ class ManagementWindow:
             self.radio_buttons.append(rb)
         
         # Check in and Check out date
-        self.dates_frame = tk.LabelFrame(self.root, text="Stay Dates")
-        self.dates_frame.grid(row=3, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
+        self.dates_frame = tk.LabelFrame(self.root, text="Stay Dates", bg=WinUtils.BG_COLOR, fg="white")
+        self.dates_frame.grid(row=3, column=1, columnspan=2, ipady=10, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.dates_frame, 4, 2)
 
-        self.check_in_label = tk.Label(self.dates_frame, text="Check-In:")
+
+        self.check_in_label = tk.Label(self.dates_frame, text="Check-In:", bg=WinUtils.BG_COLOR, fg="white")
         self.check_in_label.grid(row=0, column=0, sticky="e", **WinUtils.PADDING)
+
         self.check_in_date = DateEntry(
             self.dates_frame,
             width=12,
@@ -180,8 +214,10 @@ class ManagementWindow:
                                  self.update_date_selector()])
 
 
-        self.check_out_label = tk.Label(self.dates_frame, text="Check-Out:")
+
+        self.check_out_label = tk.Label(self.dates_frame, text="Check-Out:", bg=WinUtils.BG_COLOR, fg="white")
         self.check_out_label.grid(row=1, column=0, sticky="e", **WinUtils.PADDING)
+
         self.check_out_date = DateEntry(
             self.dates_frame,
             width=12,
@@ -200,13 +236,25 @@ class ManagementWindow:
                                   self.update_exceptions()])
 
 
-        self.exception_label = tk.Label(self.root, text="did stuff wrong", fg="red")
+        self.exception_label = tk.Label(self.root, text="did stuff wrong", **WinUtils.LABEL_CONFIG)
         self.exception_label.grid(row=5, column=0, sticky="nsew")
+        self.exception_label.config(fg="red") # override default color
 
-        self.book_button = ttk.Button(self.root, text="Book New Room", command=self.new_booking, state="disabled")
+
+        self.book_button = tk.Button(self.root, 
+                                      text="Book New Room",
+                                      command=self.new_booking,
+                                      state="disabled",
+                                      **WinUtils.BUTTON_CONFIG)
+        
         self.book_button.grid(row=4, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
-        self.view_bookings_button = ttk.Button(self.root, text="View Existing Bookings", command=self.view_bookings)
+
+        self.view_bookings_button = tk.Button(self.root,
+                                              text="View Existing Bookings",
+                                              command=self.view_bookings,
+                                              **WinUtils.BUTTON_CONFIG)
+        
         self.view_bookings_button.grid(row=5, column=1, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
 
         self.widgets = [

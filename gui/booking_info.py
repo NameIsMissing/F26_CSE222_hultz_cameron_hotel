@@ -25,7 +25,7 @@ class BookingInfo:
         scale = self.root.winfo_screenheight() / 1080
 
         # Personal info section
-        self.personal_info = tk.LabelFrame(self.root, text="Personal Information")
+        self.personal_info = tk.LabelFrame(self.root, text="Personal Information", bg=WinUtils.BG_COLOR, fg="white")
         self.personal_info.grid(row=0, column=0, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.personal_info, 2, 4)
 
@@ -40,7 +40,7 @@ class BookingInfo:
             label_text = info[0]
             entry_value = info[1]
 
-            label = tk.Label(self.personal_info, text=label_text)
+            label = tk.Label(self.personal_info, text=label_text, **WinUtils.LABEL_CONFIG)
             label.grid(row=(i // 2), column=(i % 2) * 2, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.personal_info, width=20)
@@ -49,7 +49,7 @@ class BookingInfo:
             entry.config(state="readonly")
 
         # Stay info section
-        self.stay_info = tk.LabelFrame(self.root, text="Room Information")
+        self.stay_info = tk.LabelFrame(self.root, text="Room Information", bg=WinUtils.BG_COLOR, fg="white")
         self.stay_info.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.stay_info, 5, 2)
 
@@ -65,7 +65,8 @@ class BookingInfo:
             label_text = info[0]
             entry_value = info[1]
 
-            label = tk.Label(self.stay_info, text=label_text)
+
+            label = tk.Label(self.stay_info, text=label_text, **WinUtils.LABEL_CONFIG)
             label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.stay_info, width=15)
@@ -74,7 +75,7 @@ class BookingInfo:
             entry.config(state="readonly")
 
         # Payment info
-        self.payment_info = tk.LabelFrame(self.root, text="Payment Information")
+        self.payment_info = tk.LabelFrame(self.root, text="Payment Information", bg=WinUtils.BG_COLOR, fg="white")
         self.payment_info.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.payment_info, 5, 2)
 
@@ -92,7 +93,7 @@ class BookingInfo:
             label_text = info[0]
             entry_value = info[1]
 
-            label = tk.Label(self.payment_info, text=label_text)
+            label = tk.Label(self.payment_info, text=label_text, **WinUtils.LABEL_CONFIG)
             label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.payment_info, width=15)
@@ -100,10 +101,10 @@ class BookingInfo:
             entry.insert(0, entry_value)
             entry.config(state="readonly")
         
-        self.cancel_button = tk.Button(self.root, text="Cancel Booking", command=self.cancel_booking)
+        self.cancel_button = tk.Button(self.root, text="Cancel Booking", command=self.cancel_booking, **WinUtils.BUTTON_CONFIG)
         self.cancel_button.grid(row=2, column=0, **WinUtils.WIDGET_DEFAULTS)
 
-        self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy)
+        self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
         self.exit_button.grid(row=2, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)

@@ -17,16 +17,6 @@ from data.hotel_data import HotelData
 from data.reservation_data import ReservationData
 from data.account_data import AccountData
 
-BUTTON_CONFIG = {
-    "bg": "#5A8CE7",
-    "fg": "#FFFFFF",
-    "activebackground": "#7EABFF",
-    "activeforeground": "#FFFFFF",
-    "disabledforeground": "#DDDDDD",
-    "relief": "flat",
-    "font": ("Arial", 12, "bold")
-}
-
 class MainWindow:
     def __init__(self):
         ### Window logic setup ###
@@ -84,7 +74,9 @@ class MainWindow:
             btn = tk.Button(button_frame,
                             text=button["text"],
                             command=button["command"],
-                            **BUTTON_CONFIG)
+                            **WinUtils.BUTTON_CONFIG)
+            btn.config(font=("Arial", 12, "bold"))
+
             btn.grid(row=0, column=i, **WinUtils.WIDGET_DEFAULTS)
 
             self.buttons.append(btn)

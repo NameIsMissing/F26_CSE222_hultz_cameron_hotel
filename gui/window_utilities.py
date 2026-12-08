@@ -1,5 +1,6 @@
 import tkinter as tk
 from typing import TypedDict
+import typing
 
 class _padding(TypedDict):
     padx: int
@@ -28,8 +29,33 @@ WIDGET_DEFAULTS = {
     "sticky": "nsew"
 }
 
+LABEL_CONFIG: dict[str, typing.Any] = {
+    "bg": "#123456",
+    "fg": "#FFFFFF",
+}
+
+BUTTON_CONFIG: dict[str, typing.Any] = {
+    "bg": "#3375B7",
+    "activebackground": "#5A8CE7",
+    "fg": "#FFFFFF",
+    "activeforeground": "#FFFFFF",
+    "disabledforeground": "#BBBBBB",
+    "highlightthickness": 0,
+    "borderwidth": 0,
+    "relief": "flat"
+}
+
+BG_COLOR = "#123456"
+
+BG_COLOR_LIGHT = "#1A4D80"
+
+BG_COLOR_DARK = "#0D1F33"
+
+TEXT_COLOR = "#FFFFFF"
+
 def setup_window(root: tk.Tk | tk.Toplevel, title: str, width: int, height: int):
     root.title(title)
+    root.config(bg=BG_COLOR)
 
     global SCREEN_HEIGHT
     scale = SCREEN_HEIGHT / 1080

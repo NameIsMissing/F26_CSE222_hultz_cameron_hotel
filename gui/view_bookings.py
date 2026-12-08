@@ -21,9 +21,23 @@ class ViewBookingsGUI:
         WinUtils.row_col_configure(self.root, 2, 3)
         scale = self.root.winfo_screenheight() / 1080
 
-
+        style = ttk.Style()
+        style.theme_use("default")
+        style.configure("Treeview",
+                        background=WinUtils.BG_COLOR,
+                        foreground="white",
+                        fieldbackground=WinUtils.BG_COLOR,
+                        font=("Arial", 10),
+                        relief="flat"
+        )
+        style.configure("Treeview.Heading",
+                        background=WinUtils.BG_COLOR_LIGHT,
+                        foreground="white",
+                        font=("Arial", 10)
+        )
 
         self.reservation_list = ttk.Treeview(self.root, columns=("name", "floor", "type", "room_number", "in_date", "out_date"), show="headings")
+        
         self.reservation_list.heading("name", text="Name")
         self.reservation_list.heading("floor", text="Floor")
         self.reservation_list.heading("type", text="Type")
@@ -42,14 +56,14 @@ class ViewBookingsGUI:
 
         self.populate_reservations()
 
-        self.view_details_button = ttk.Button(self.root, text="View Details", command=self.view_details)
+        self.view_details_button = tk.Button(self.root, text="View Details", command=self.view_details, **WinUtils.BUTTON_CONFIG)
         self.view_details_button.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
 
-        self.cancel_button = ttk.Button(self.root, text="Cancel Booking", command=self.cancel_booking)
+        self.cancel_button = tk.Button(self.root, text="Cancel Booking", command=self.cancel_booking, **WinUtils.BUTTON_CONFIG)
         self.cancel_button.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
 
-        self.exit_button = ttk.Button(self.root, text="Exit", command=self.root.destroy)
-        self.exit_button.grid(row=1, column=2, **WinUtils.WIDGET_DEFAULTS)
+        self.exit_button = tk.Button(self.root, text="Exit", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
+        self.exit_button.grid(row=1, column=2, ipadx=25, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
 
@@ -72,62 +86,70 @@ class ViewBookingsGUI:
         self.exit_button.config(state="disabled")
 
     def enable_buttons(self):
-        self.view_details_button.config(state="enabled")
-        self.cancel_button.config(state="enabled")
-        self.exit_button.config(state="enabled")
+        self.view_details_button.config(state="normal")
+        self.cancel_button.config(state="normal")
+        self.exit_button.config(state="normal")
 
-    def get_selected_reservation(self) -> Reservation | None:
+    def get_selected_reservations(self) -> list[Reservation] | None:
         selected_items = self.reservation_list.selection()
         if not selected_items:
             messagebox.showerror("Error", "Please select a booking.", parent=self.root)
             return None
-        elif len(selected_items) > 1:
-            messagebox.showerror("Error", "Please select only one booking at a time.", parent=self.root)
+
+        selected_reservations = []
+
+        for selected_item in selected_items:
+            reservation_values = self.reservation_list.item(selected_item, 'values')
+            name, floor, type, number, check_in_str, check_out_str = reservation_values
+            check_in_date = date.fromisoformat(check_in_str)
+            check_out_date = date.fromisoformat(check_out_str)
+    
+            # Find the reservation object
+            for reservation in ReservationData.resevations():
+                if (reservation.name == name and reservation.floor == floor and
+                    reservation.type == type and reservation.room.number == int(number) and
+                    reservation.check_in_date == check_in_date and
+                    reservation.check_out_date == check_out_date):
+
+                    selected_reservations.append(reservation)
+                    break
+
+        if len(selected_reservations) > 0:
+            return selected_reservations
+        else:
+            messagebox.showerror("Error", "Selected booking(s) not found.", parent=self.root)
             return None
 
-        selected_item = next(iter(selected_items))
-        reservation_values = self.reservation_list.item(selected_item, 'values')
-        name, floor, type, number, check_in_str, check_out_str = reservation_values
-        check_in_date = date.fromisoformat(check_in_str)
-        check_out_date = date.fromisoformat(check_out_str)
-
-        
-
-        # Find the reservation object
-        for reservation in ReservationData.resevations():
-            if (reservation.name == name and reservation.floor == floor and
-                reservation.type == type and reservation.room.number == int(number) and
-                reservation.check_in_date == check_in_date and
-                reservation.check_out_date == check_out_date):
-
-                return reservation
-
-        messagebox.showerror("Error", "Selected booking not found.", parent=self.root)
-        return None
-
     def view_details(self):
-        reservation = self.get_selected_reservation()
+        reservations = self.get_selected_reservations()
 
-        if reservation:
+        if reservations is None:
+            return
+
+        if len(reservations) == 1:
             self.disable_buttons()
-            info = BookingInfo(reservation)
+            info = BookingInfo(reservations[0])
             info.root.wait_window()
             self.populate_reservations()
             self.enable_buttons()
+        else:
+            messagebox.showerror("Error", "Please only select one booking at a time.", parent=self.root)
 
     def cancel_booking(self):
         # Selection Validation
-        reservation = self.get_selected_reservation()
-        reservations = ReservationData.resevations()
+        reservations = self.get_selected_reservations()
+        reservation_list = ReservationData.resevations()
 
-        if not reservation:
+        if not reservations:
             return
         
-        if not messagebox.askyesno("Confirm", "Are you sure you want to cancel this booking?", parent=self.root):
+        if not messagebox.askyesno("Confirm", f"You are about to cancel {len(reservations)} booking(s). Are you sure?", parent=self.root):
             return
 
-        reservation.room.cancel_booking(reservation.check_in_date, reservation.check_out_date)
-        reservations.remove(reservation)
-        self.reservation_list.delete(self.reservation_list.selection()[0])
 
-        messagebox.showinfo("Success", "Booking cancelled successfully.", parent=self.root)
+        for reservation in reservations:
+            reservation.room.cancel_booking(reservation.check_in_date, reservation.check_out_date)
+            reservation_list.remove(reservation)
+            self.reservation_list.delete(self.reservation_list.selection()[0])
+
+        messagebox.showinfo("Success", "Booking(s) cancelled successfully.", parent=self.root)

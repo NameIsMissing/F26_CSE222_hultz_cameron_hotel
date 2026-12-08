@@ -15,41 +15,45 @@ class AccountGUI:
 
         scale = self.root.winfo_screenheight() / 1080
 
-        tk.Label(self.root, text="Account Creation", font=("Helvetica", 16)).grid(
+        tk.Label(self.root, text="Account Creation", font=("Helvetica", 16), **WinUtils.LABEL_CONFIG).grid(
             row=0, column=0, columnspan=3
         )
 
 
-        tk.Label(self.root, text="Username:").grid(row=1, column=0, sticky="e")
+
+        tk.Label(self.root, text="Username:", **WinUtils.LABEL_CONFIG).grid(row=1, column=0, sticky="e")
         self.username_entry = tk.Entry(self.root, justify="right")
         self.username_entry.grid(row=1, column=1)
         self.username_entry.focus_force()
         self.username_entry.bind("<Return>", lambda _: self.password_entry.focus_force())
 
 
-        tk.Label(self.root, text="Password:").grid(row=2, column=0, sticky="e")
+
+        tk.Label(self.root, text="Password:", **WinUtils.LABEL_CONFIG).grid(row=2, column=0, sticky="e")
         self.password_entry = tk.Entry(self.root, show="*", justify="right")
         self.password_entry.grid(row=2, column=1)
         self.password_entry.bind("<Return>", lambda _: self.confirm_password_entry.focus_force())
 
 
-        tk.Label(self.root, text="Confirm Password:").grid(row=3, column=0, sticky="e")
+        tk.Label(self.root, text="Confirm Password:", **WinUtils.LABEL_CONFIG).grid(row=3, column=0, sticky="e")
         self.confirm_password_entry = tk.Entry(self.root, show="*", justify="right")
         self.confirm_password_entry.grid(row=3, column=1)
         self.confirm_password_entry.bind("<Return>", lambda _: self.attempt_create_account())
 
 
-        ttk.Button(self.root, text="Cancel", command=self.root.destroy).grid(
+
+        tk.Button(self.root, text="Cancel", command=self.root.destroy, **WinUtils.BUTTON_CONFIG).grid(
             row=4, column=0, sticky="e"
         )
 
-        ttk.Button(self.root, text="Create Account", command=self.attempt_create_account).grid(
+        tk.Button(self.root, text="Create Account", command=self.attempt_create_account, **WinUtils.BUTTON_CONFIG).grid(
             row=4, column=1
         )
 
         tk.Label(self.root, text=
             "Password must be at least 9 characters long, containing at\n" \
-            "least one uppercase letter, one lowercase letter, and one digit"
+            "least one uppercase letter, one lowercase letter, and one digit",
+            **WinUtils.LABEL_CONFIG
         ).grid(row=5, column=0, columnspan=3)
 
         WinUtils.center_window(self.root)

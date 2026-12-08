@@ -30,7 +30,7 @@ class NewBookingGUI:
         scale = self.root.winfo_screenheight() / 1080
 
         ### PERSONAL INFO SECTION ###
-        self.personal_info = tk.LabelFrame(self.root, text="Personal Information")
+        self.personal_info = tk.LabelFrame(self.root, text="Personal Information", bg=WinUtils.BG_COLOR, fg="white")
         self.personal_info.grid(row=0, column=0, columnspan=2, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.personal_info, 2, 4)
 
@@ -46,7 +46,7 @@ class NewBookingGUI:
         for i, label in enumerate(labels):
             text, command = label
 
-            label = tk.Label(self.personal_info, text=text)
+            label = tk.Label(self.personal_info, text=text, **WinUtils.LABEL_CONFIG)
             label.grid(row=(i // 2), column=(i % 2) * 2, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.personal_info)
@@ -60,7 +60,7 @@ class NewBookingGUI:
         self.personal_info_entries["First Name:"].focus_force()
 
         ### STAY INFO SECTION ###
-        self.stay_info = tk.LabelFrame(self.root, text="Room Information")
+        self.stay_info = tk.LabelFrame(self.root, text="Room Information", bg=WinUtils.BG_COLOR, fg="white")
         self.stay_info.grid(row=1, column=1, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.stay_info, 5, 2)
 
@@ -75,7 +75,7 @@ class NewBookingGUI:
         for i, info in enumerate(stay_info):
             text, value = info
 
-            label = tk.Label(self.stay_info, text=text)
+            label = tk.Label(self.stay_info, text=text, **WinUtils.LABEL_CONFIG)
             label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.stay_info, width=15)
@@ -84,7 +84,7 @@ class NewBookingGUI:
             entry.config(state="readonly")
 
         ### PAYMENT INFO SECTION ###
-        self.payment_info = tk.LabelFrame(self.root, text="Payment Information")
+        self.payment_info = tk.LabelFrame(self.root, text="Payment Information", bg=WinUtils.BG_COLOR, fg="white")
         self.payment_info.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
         WinUtils.row_col_configure(self.payment_info, 5, 2)
 
@@ -101,7 +101,7 @@ class NewBookingGUI:
         for i, info in enumerate(payment_info):
             text, value = info
 
-            label = tk.Label(self.payment_info, text=text)
+            label = tk.Label(self.payment_info, text=text, **WinUtils.LABEL_CONFIG)
             label.grid(row=i, column=0, sticky="e", **WinUtils.PADDING)
 
             entry = tk.Entry(self.payment_info, width=15)
@@ -112,13 +112,14 @@ class NewBookingGUI:
         ### BOTTOM PANEL ###
 
         # Will change text to what is wrong with user entered info
-        self.exception_label = tk.Label(self.root, text="", fg="red")
+        self.exception_label = tk.Label(self.root, text="", **WinUtils.LABEL_CONFIG)
+        self.exception_label.config(fg="red")
         self.exception_label.grid(row=2, column=0, columnspan=2, sticky="nsew")
 
-        self.book_button = tk.Button(self.root, text="Book", command=self.attempt_booking)
+        self.book_button = tk.Button(self.root, text="Book", command=self.attempt_booking, **WinUtils.BUTTON_CONFIG)
         self.book_button.grid(row=3, column=0, **WinUtils.WIDGET_DEFAULTS)
 
-        self.cancel_button = tk.Button(self.root, text="Cancel", command=self.root.destroy)
+        self.cancel_button = tk.Button(self.root, text="Cancel", command=self.root.destroy, **WinUtils.BUTTON_CONFIG)
         self.cancel_button.grid(row=3, column=1, **WinUtils.WIDGET_DEFAULTS)
 
         WinUtils.center_window(self.root)
