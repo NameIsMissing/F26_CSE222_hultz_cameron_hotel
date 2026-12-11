@@ -95,12 +95,12 @@ class ChatbotWindow:
         self.response_text.tag_configure("user", foreground="#909090")
         self.response_text.tag_configure("user_text", foreground="#909090", font=("TkDefaultFont", 10, "italic"))
 
-        self.response_text.insert("1.0", "Hello! I can answer simple questions about room availability, but I cannot book rooms or provide information beyond what is given to me. Please ask me your question about the hotel room availability.")
+        self.response_text.insert("1.0", "[CHATBOT]: Hello! I can answer simple questions about room availability, but I cannot book rooms or provide information beyond what is given to me. Please ask me your question about the hotel room availability.", "chatbot")
 
         self.response_text.config(state="disabled")
 
         self.input_entry = tk.Entry(self.root, bg=WinUtils.BG_COLOR_LIGHT, fg=WinUtils.TEXT_COLOR)
-        self.input_entry.grid(row=1, column=0, **WinUtils.WIDGET_DEFAULTS)
+        self.input_entry.grid(row=1, column=0, ipady=20, **WinUtils.WIDGET_DEFAULTS)
         self.input_entry.bind("<Return>", lambda _: self.send_message())
 
         self.send_button = tk.Button(self.root, text=">", command=self.send_message, **WinUtils.BUTTON_CONFIG)
