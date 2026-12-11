@@ -42,3 +42,16 @@ class Room:
             if booking_in < check_out and booking_out > check_in:
                 return False
         return True
+
+    def to_json(self) -> dict[str, object]:
+        return {
+            "type": self.type,
+            "number": self.number,
+            "bookings": [
+                {
+                    "check_in": check_in.isoformat(),
+                    "check_out": check_out.isoformat(),
+                }
+                for check_in, check_out in sorted(self.bookings)
+            ],
+        }

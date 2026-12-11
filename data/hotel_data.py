@@ -1,4 +1,6 @@
+import json
 import pickle
+
 from tkinter import messagebox
 
 from application.room import Room
@@ -65,3 +67,14 @@ class HotelData:
     @staticmethod
     def hotel() -> dict[str, dict[str, list[Room]]]:
         return HOTEL
+
+    @staticmethod
+    def to_json() -> str:
+        hotel_json = {
+            floor: {
+                room_type: [room.to_json() for room in rooms]
+                for room_type, rooms in room_types.items()
+            }
+            for floor, room_types in HOTEL.items()
+        }
+        return json.dumps(hotel_json)

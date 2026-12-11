@@ -10,6 +10,7 @@ application/__pycache__/
 data/hotel.pkl
 data/reservation.pkl
 data/account.pkl
+data/api_key.txt
 data/__pycache__/
 
 gui/__pycache__/

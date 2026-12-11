@@ -275,7 +275,12 @@ class ManagementWindow:
             result = messagebox.askyesno("Welcome!", "Welcome to Rest-A-While Hotel! Do you want to go on a welcome tour?")
 
             if result:
-                print("Tour")
+                messagebox.showinfo("Welcome Tour", "This is a hotel management system where you can manage room bookings, view hotel status, and interact with a chatbot for assistance.")
+                messagebox.showinfo("Welcome Tour", "You can select a floor, choose a room type, and specify check-in and check-out dates to book a room.")
+                messagebox.showinfo("Welcome Tour", "You can also view existing bookings, check room availability, and sign out when you're done.")
+                messagebox.showinfo("Welcome Tour", "There is a chatbot available to assist you with any questions about hotel availability, but it cannot make bookings for you.")
+                
+            self.account.first_login = False
 
     def update_exceptions(self):
         room_type = self.selected_room_type.get()
@@ -439,9 +444,13 @@ class ManagementWindow:
 
     def open_chatbot(self):
         self.disable_buttons()
-        chatbot_window = ChatbotWindow()
-        chatbot_window.root.wait_window()
-        self.enable_buttons()
+
+        try:
+            chatbot_window = ChatbotWindow()
+            if chatbot_window.initialized:
+                chatbot_window.root.wait_window()
+        finally:
+            self.enable_buttons()
 
     def sign_out(self):
         Account.sign_out()

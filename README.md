@@ -1,67 +1,53 @@
-# Python Project Starter -
+# Rest-a-While Hotel Reservation System
+
+A Python hotel management application built with Tkinter. It supports account login, room availability checks, reservations, booking management, hotel status display, and an optional chatbot interface.
 
 ## Project Structure
 
 ```text
-CSE222-python-project-starter-code/
+HotelReservationSystem/
 ├── main.py
 ├── application/
-│   └── README.md
+│   ├── account.py
+│   ├── reservation.py
+│   └── room.py
 ├── data/
-│   └── README.md
+│   ├── account_data.py
+│   ├── hotel_data.py
+│   └── reservation_data.py
 └── gui/
-    ├── README.md
-    ├── main_window.py
+    ├── account_gui.py
+    ├── booking_info.py
+    ├── chatbot.py
+    ├── hotel_status.py
     ├── login_gui.py
-    └── account_gui.py
+    ├── main_window.py
+    ├── management_window.py
+    ├── new_booking_gui.py
+    ├── view_bookings.py
+    └── window_utilities.py
 ```
 
-## Project Organization
+## Project Layers
 
-- Data Layer - Handles all data storage and retrieval
-- GUI Layer - Handles the user interface and display
-- Application Layer - Handles the core logic and business rules
+- `application/` contains core account, reservation, and room objects.
+- `data/` handles loading and saving persistent account, hotel, and reservation data.
+- `gui/` contains the Tkinter windows and user interactions.
 
-### Data Layer (data/)
-Responsible for:
+## Requirements
 
-- Storing and retrieving account information
-- File I/O operations
-- Data persistence
+Install the dependencies with:
 
-Example Implementation:
+```bash
+pip install -r requirements.txt
+```
 
-- Implement functions to save accounts to a file
-- Implement functions to load accounts from storage
-- Implement functions to retrieve account data when needed
+## Running the Application
 
-### GUI Layer (gui/)
-Responsible for:
+From the project root, run:
 
-- Creating and managing windows
-- Displaying user interface components
-- Capturing user input
-- Triggering business logic through buttons/events
+```bash
+python main.py
+```
 
-Example Implementation:
-
-- Implement the main window with login and create account buttons
-- Implement the login window with username and password entry
-- Implement the account creation window with validation feedback
-- Implement event handlers for buttons and entry fields
-- Connect GUI components to business layer functions
-
-### Application Layer (application/)
-Responsible for:
-
-- Account creation logic
-- Login verification
-- Password validation
-- Business rules enforcement
-
-Example Implementation:
-
-- Implement account creation logic (validation, uniqueness check, storage)
-- Implement login verification (checking credentials)
-- Implement password strength validation (minimum 9 characters, uppercase, lowercase, digit)
-- Handle business logic errors and return appropriate feedback
+The chatbot requires a valid API key in `data/api_key.txt`. If the file is missing, starting the application will create a placeholder file.
